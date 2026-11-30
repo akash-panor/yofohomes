@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SiteImage } from "@/components/site-image";
 
 interface JourneyStep {
   title: string;
@@ -187,7 +188,7 @@ export function Process({ tab }: { tab: string }) {
         </div>
         <div className="cyc-photo rv" aria-hidden="true">
           {photos[journey.id].map((src) => (
-            <img key={src} src={src} alt="" loading="lazy" />
+            <SiteImage key={src} src={src} alt="" />
           ))}
         </div>
         <div className="cyc-grid rv">

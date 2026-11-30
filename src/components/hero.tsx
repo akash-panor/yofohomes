@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { WHATSAPP_NUMBER } from "@/lib/site";
+import { SiteImage } from "@/components/site-image";
 
 export type Tab = "owners" | "tenants" | "bhumepay";
 
@@ -111,12 +112,14 @@ export function Hero({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
     <section className="v2-hero" id="top">
       <div className="v2-hero-bgs">
         {TABS.map((t) => (
-          <img
+          <SiteImage
             key={t}
             src={heroImages[t]}
             alt=""
+            sizes="100vw"
+            quality={80}
             className={tab === t ? "on" : ""}
-            fetchPriority={t === "owners" ? "high" : undefined}
+            priority={t === "owners"}
           />
         ))}
       </div>

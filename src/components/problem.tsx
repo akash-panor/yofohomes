@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { SiteImage } from "@/components/site-image";
 
 const pains = [
   {
@@ -48,7 +49,7 @@ export function Problem() {
               className="v2-pain-v rv"
               style={{ "--rvd": `${i * 70}ms` } as CSSProperties}
             >
-              <img src={painImages[pain.n]} alt={pain.title} loading="lazy" />
+              <SiteImage src={painImages[pain.n]} alt={pain.title} sizes="(max-width: 900px) 100vw, 25vw" />
               <figcaption>
                 <span className="n">{pain.n}</span>
                 <h4>{pain.title}</h4>

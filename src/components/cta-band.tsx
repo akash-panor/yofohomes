@@ -1,3 +1,5 @@
+import { SiteImage } from "@/components/site-image";
+
 const stories = [
   {
     quote:
@@ -61,7 +63,7 @@ export function CtaBand() {
               </span>
               <blockquote>{story.quote}</blockquote>
               <figcaption>
-                <img className="av" src={story.img} alt={story.name} loading="lazy" />
+                <SiteImage className="av" src={story.img} alt={story.name} sizes="104px" />
                 <div>
                   <b>{story.name}</b>
                   <span>{story.role}</span>

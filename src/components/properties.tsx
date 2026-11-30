@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { WHATSAPP_NUMBER } from "@/lib/site";
 import { useReveal } from "@/lib/hooks";
 import type { CSSProperties } from "react";
+import { SiteImage } from "@/components/site-image";
 
 type NearbyKind = "IT Park" | "Mall" | "Metro" | "Hospital" | "Leisure" | "Hub";
 
@@ -296,7 +297,7 @@ export function Properties() {
               visibleListings.map((l, i) => (
                 <article key={l.name} className="v2-prop rv" style={rvd(i * 70)}>
                   <div className="v2-prop-img">
-                    <img src={l.img} alt={l.name} loading="lazy" />
+                    <SiteImage src={l.img} alt={l.name} sizes="(max-width: 700px) 100vw, 400px" />
                     <span className="v2-prop-loc">{l.location}</span>
                   </div>
                   <div className="v2-prop-body">
@@ -337,7 +338,7 @@ export function Properties() {
               visible.map((c, i) => (
                 <article key={c.name + i} className="v2-prop rv" style={rvd(i * 70)}>
                   <div className="v2-prop-img">
-                    <img src={c.img} alt={c.name} loading="lazy" />
+                    <SiteImage src={c.img} alt={c.name} sizes="(max-width: 700px) 100vw, 400px" />
                     <span className="v2-prop-loc">{c.location}</span>
                   </div>
                   <div className="v2-prop-body">

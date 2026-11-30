@@ -1,3 +1,5 @@
+import { SiteImage } from "@/components/site-image";
+
 const interiorShots = [
   { img: "/media/interior-living.jpg", label: "Living room, styled by YoFo" },
   { img: "/media/interior-bedroom.jpg", label: "Bedroom, move-in ready" },
@@ -21,7 +23,7 @@ export function HowItWorks() {
         <div className="v2-shots rv">
           {interiorShots.map((shot) => (
             <figure key={shot.img}>
-              <img src={shot.img} alt={shot.label} loading="lazy" />
+              <SiteImage src={shot.img} alt={shot.label} sizes="(max-width: 900px) 100vw, 33vw" />
               <figcaption>{shot.label}</figcaption>
             </figure>
           ))}

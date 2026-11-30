@@ -1,6 +1,7 @@
 "use client";
 
 import { useTween } from "@/lib/hooks";
+import { SiteImage } from "@/components/site-image";
 
 interface Stat {
   value: number;
@@ -90,13 +91,13 @@ export function About() {
           </div>
           <div className="v2-vision-collage" aria-hidden="true">
             <figure className="a">
-              <img src="/media/sunrise-window.jpg" alt="" loading="lazy" />
+              <SiteImage src="/media/sunrise-window.jpg" alt="" />
             </figure>
             <figure className="b">
-              <img src="/media/interior-kitchen.jpg" alt="" loading="lazy" />
+              <SiteImage src="/media/interior-kitchen.jpg" alt="" />
             </figure>
             <figure className="c">
-              <img src="/media/midday-lake.jpg" alt="" loading="lazy" />
+              <SiteImage src="/media/midday-lake.jpg" alt="" />
             </figure>
           </div>
         </div>

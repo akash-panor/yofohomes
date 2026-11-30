@@ -14,3 +14,4 @@ out="$(cd "$(dirname "$0")/.." && pwd)/public/media/properties"
 mkdir -p "$out"
 magick "$src" -auto-orient -resize "${width}x" -strip -quality 82 "$out/$name.jpg"
 echo "wrote $out/$name.jpg ($(du -h "$out/$name.jpg" | cut -f1))"
+scripts/gen-image-sizes.sh >/dev/null

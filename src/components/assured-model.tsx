@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { scrollToId } from "@/lib/hooks";
+import { SiteImage } from "@/components/site-image";
 
 const modelImages = [
   { img: "/media/hero-tenants-2k.jpg", chip: "Premium furnished interiors" },
@@ -77,7 +78,7 @@ export function AssuredModel() {
           <div className="v2-assured-media" aria-hidden="true">
             {modelImages.map((item, i) => (
               <figure key={item.img} className={i === 0 ? "main" : "float"}>
-                <img src={item.img} alt="" loading="lazy" />
+                <SiteImage src={item.img} alt="" />
                 <figcaption>{item.chip}</figcaption>
               </figure>
             ))}
