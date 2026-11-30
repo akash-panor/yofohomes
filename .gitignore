@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tooling artifacts
+.port-source.js
+
+# committed template (overrides .env* above)
+!.env.example
+
+# raw asset drops
+*.zip
