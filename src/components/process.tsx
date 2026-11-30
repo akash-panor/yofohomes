@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface JourneyStep {
   title: string;
@@ -147,13 +147,13 @@ export function Process({ tab }: { tab: string }) {
     };
   };
 
-  const next = () => {
+  const next = useCallback(() => {
     setFading(true);
     window.setTimeout(() => {
       setActive((a) => (a + 1) % count);
       setFading(false);
     }, 180);
-  };
+  }, [count]);
 
   const goTo = (i: number) => {
     setPlaying(false);
@@ -174,7 +174,7 @@ export function Process({ tab }: { tab: string }) {
       timer.current = window.setInterval(next, 3400);
       return () => window.clearInterval(timer.current);
     }
-  }, [playing, count]);
+  }, [playing, next]);
 
   return (
     <section className="v2-sec band" id="how-it-works">
