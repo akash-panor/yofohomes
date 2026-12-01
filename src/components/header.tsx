@@ -36,7 +36,7 @@ export function Header({ tab, onTab, onAbout, onProperties, propsActive }: Heade
   };
 
   return (
-    <header className={`v2-hdr ${scrolled || menuOpen ? "solid" : ""}`}>
+    <header className={`v2-hdr ${scrolled || menuOpen || propsActive ? "solid" : ""}`}>
       <div className="v2-hdr-in">
         <a className="v2-brand" href="#top" onClick={(e) => e.preventDefault()}>
           <Logo size={34} />

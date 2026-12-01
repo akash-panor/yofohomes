@@ -22,10 +22,3 @@
 .pd-facts dd{font-size:15px;font-weight:600;margin:0}
 .pd-cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:24px}
 .v2-head h1{font-family:Aptos Narrow,Segoe UI,sans-serif;font-weight:500;font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.01em;margin:12px 0 8px}
-.pd-page .v2-hdr{background:#faf8f3e0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:#1e171012}
-.pd-page .v2-hdr .v2-brand{color:var(--ink)}
-.pd-page .v2-hdr .v2-brand i{color:var(--gold)}
-.pd-page .v2-hdr .v2-nav button{color:var(--mute)}
-.pd-page .v2-hdr .v2-nav button:hover{color:var(--ink);background:#1e17100d}
-.pd-page .v2-hdr .v2-nav button.on{color:var(--ink);background:#fff;box-shadow:0 2px 10px -4px #1e17102e}
-.pd-page .v2-hdr .v2-cta{background:var(--ink);border-color:var(--ink);color:#f5f1e8}

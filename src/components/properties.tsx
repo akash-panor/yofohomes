@@ -260,11 +260,32 @@ export function Properties() {
                   <div className="v2-prop-body">
                     <h3>{l.name}</h3>
                     <div className="v2-prop-tags">
+                      {l.badge && (
+                        <span
+                          style={{
+                            color: "var(--ink)",
+                            fontWeight: 700,
+                            background: "color-mix(in srgb, var(--gold) 14%, #fff)",
+                            border: "1.5px solid var(--gold)",
+                            boxShadow:
+                              "0 4px 12px -4px color-mix(in srgb, var(--gold) 45%, transparent), 0 1px 2px rgba(30, 23, 16, 0.08)",
+                          }}
+                        >
+                          {l.badge}
+                        </span>
+                      )}
                       {l.tags.map((t) => (
                         <span key={t}>{t}</span>
                       ))}
                     </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", alignItems: "center" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "10px 16px",
+                        alignItems: "center",
+                      }}
+                    >
                       <button className="v2-prop-cta" onClick={() => enquire(l.name, l.location)}>
                         Enquire on WhatsApp
                         <svg

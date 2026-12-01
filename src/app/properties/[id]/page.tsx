@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PropertyChrome } from "@/components/property-chrome";
 import { PropertyGallery } from "@/components/property-gallery";
 import { Enquiry } from "@/components/enquiry";
+import { imageSizes } from "@/lib/image-sizes";
 import { listings } from "@/lib/listings";
 import { SITE_NAME, WHATSAPP_NUMBER } from "@/lib/site";
 import "./property.css";
@@ -18,13 +19,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = listings.find((x) => x.slug === id);
   if (!l) return {};
   const title = `${l.name}, ${l.location} | ${SITE_NAME}`;
-  const images = [l.gallery[0].src];
+  const shareImage = `/media/properties/${l.slug}-share.jpg`;
+  const description = l.shortDescription ?? l.summary;
+  const urlForImage = imageSizes[shareImage] ? shareImage : l.gallery[0].src;
+  const [width, height] = imageSizes[urlForImage];
+  const images = [{ url: urlForImage, width, height, alt: l.gallery[0].alt }];
+  const url = `/properties/${l.slug}`;
   return {
     title,
-    description: l.summary,
-    alternates: { canonical: `/properties/${l.slug}` },
-    openGraph: { title, description: l.summary, images, type: "website" },
-    twitter: { card: "summary_large_image", title, description: l.summary, images },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: SITE_NAME,
+      locale: "en_US",
+      images,
+      type: "website",
+    },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -44,7 +58,7 @@ export default async function Page({ params }: Props) {
             <p className="pd-loc">{l.location}</p>
           </div>
           <div className="rv">
-            <PropertyGallery images={l.gallery} />
+            <PropertyGallery images={l.gallery} position={l.galleryPosition} />
           </div>
         </div>
       </section>
@@ -74,7 +88,12 @@ export default async function Page({ params }: Props) {
                 Enquire on WhatsApp
               </a>
               {l.mapUrl && (
-                <a className="v2-prop-cta" href={l.mapUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="v2-prop-cta"
+                  href={l.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   View on map
                 </a>
               )}
