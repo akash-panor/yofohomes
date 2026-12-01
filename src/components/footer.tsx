@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { SUPPORT_EMAIL, WHATSAPP_ENQUIRY_URL } from "@/lib/site";
 import { scrollToId } from "@/lib/hooks";
 import { Logo } from "@/components/logo";
@@ -56,6 +57,7 @@ interface FooterProps {
   onTab: (tab: "owners" | "tenants" | "bhumepay") => void;
   onAbout: () => void;
   onProperties: () => void;
+  onHome?: () => void;
 }
 
 // Server snapshot is a fixed year so prerender stays deterministic; client corrects on hydrate.
@@ -63,7 +65,7 @@ const subscribe = () => () => {};
 const clientYear = () => new Date().getFullYear();
 const serverYear = () => 2026;
 
-export function Footer({ onTab, onAbout, onProperties }: FooterProps) {
+export function Footer({ onTab, onAbout, onProperties, onHome }: FooterProps) {
   const year = useSyncExternalStore(subscribe, clientYear, serverYear);
   const [showTerms, setShowTerms] = useState(false);
   useEffect(() => {
@@ -77,12 +79,15 @@ export function Footer({ onTab, onAbout, onProperties }: FooterProps) {
       <div className="v2-wrap">
         <div className="v2-foot-grid">
           <div>
-            <a
+            <Link
               className="v2-brand"
-              href="#top"
+              href="/"
               onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                if (onHome) {
+                  e.preventDefault();
+                  onHome();
+                }
               }}
             >
               <Logo size={34} />
@@ -90,7 +95,7 @@ export function Footer({ onTab, onAbout, onProperties }: FooterProps) {
                 YoFo Homes
                 <i>Your Own Freedom</i>
               </span>
-            </a>
+            </Link>
             <p>
               Exclusive. Move. Stay. Belong. Assured rental property management for tier-1 homes.
             </p>

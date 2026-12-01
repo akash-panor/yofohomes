@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Logo } from "@/components/logo";
 
 export type Tab = "owners" | "tenants" | "bhumepay";
@@ -16,10 +17,11 @@ type HeaderProps = {
   onTab: (tab: Tab) => void;
   onAbout: () => void;
   onProperties: () => void;
+  onHome?: () => void;
   propsActive: boolean;
 };
 
-export function Header({ tab, onTab, onAbout, onProperties, propsActive }: HeaderProps) {
+export function Header({ tab, onTab, onAbout, onProperties, onHome, propsActive }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -38,13 +40,24 @@ export function Header({ tab, onTab, onAbout, onProperties, propsActive }: Heade
   return (
     <header className={`v2-hdr ${scrolled || menuOpen || propsActive ? "solid" : ""}`}>
       <div className="v2-hdr-in">
-        <a className="v2-brand" href="#top" onClick={(e) => e.preventDefault()}>
+        <Link
+          className="v2-brand"
+          href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            setMenuOpen(false);
+            if (onHome) {
+              e.preventDefault();
+              onHome();
+            }
+          }}
+        >
           <Logo size={34} />
           <span>
             YoFo Homes
             <i>Your Own Freedom</i>
           </span>
-        </a>
+        </Link>
         <nav className="v2-nav" aria-label="Audience">
           {TABS.map((t) => (
             <button key={t.id} className={!propsActive && tab === t.id ? "on" : ""} onClick={() => onTab(t.id)}>

@@ -20,7 +20,7 @@ export function PropertyChrome({ children }: { children: ReactNode }) {
       <Header tab="owners" onTab={onTab} onAbout={onAbout} onProperties={onProperties} propsActive />
       <main>{children}</main>
       <Footer onTab={onTab} onAbout={onAbout} onProperties={onProperties} />
-      <CallbackModal />
+      <CallbackModal backHref="/#listings" backLabel="Back to properties" />
     </div>
   );
 }

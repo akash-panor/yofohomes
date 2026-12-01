@@ -66,7 +66,7 @@ const communities: Community[] = [
 const intro: string =
   "A selection of tier-1 societies across Bengaluru served by YoFo. Imagery is representative of the developments.";
 
-type Kind = "Societies" | "Properties";
+export type Kind = "Societies" | "Properties";
 
 const areaGuides: Record<string, AreaGuide> = {
   Whitefield: {
@@ -178,8 +178,7 @@ const firstPart = (location: string) => location.split(",")[0].trim();
 
 const rvd = (ms: number) => ({ "--rvd": `${ms}ms` }) as CSSProperties;
 
-export function Properties() {
-  const [kind, setKind] = useState<Kind>("Societies");
+export function Properties({ kind, onKindChange }: { kind: Kind; onKindChange: (kind: Kind) => void }) {
   const locations = useMemo(
     () =>
       kind === "Societies"
@@ -224,7 +223,7 @@ export function Properties() {
               aria-selected={kind === k}
               className={kind === k ? "on" : ""}
               onClick={() => {
-                setKind(k);
+                onKindChange(k);
                 setSelected("All Bengaluru");
               }}
             >

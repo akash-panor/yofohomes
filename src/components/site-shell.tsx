@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { Header, type Tab } from "@/components/header";
 import { Estimator } from "@/components/estimator";
 import { Hero } from "@/components/hero";
@@ -17,7 +17,7 @@ import { Faq } from "@/components/faq";
 import { About } from "@/components/about";
 import { Enquiry } from "@/components/enquiry";
 import { Footer } from "@/components/footer";
-import { Properties } from "@/components/properties";
+import { Properties, type Kind as PropertiesKind } from "@/components/properties";
 import { CallbackModal } from "@/components/callback-modal";
 import { useReveal, scrollToId } from "@/lib/hooks";
 
@@ -27,47 +27,99 @@ const TAB_TITLES: Record<Tab, string> = {
   bhumepay: "BHuME Pay × YoFo Homes: Your Money, Put to Work",
 };
 
+type View = Tab | "properties" | "listings" | "about";
+
+function currentView(): View {
+  const hash = window.location.hash.slice(1);
+  switch (hash) {
+    case "tenants":
+    case "bhumepay":
+    case "properties":
+    case "listings":
+    case "about":
+      return hash;
+    default:
+      return "owners";
+  }
+}
+
+function subscribe(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
+  window.addEventListener("yofo-view-change", notify);
+  return () => {
+    window.removeEventListener("hashchange", notify);
+    window.removeEventListener("popstate", notify);
+    window.removeEventListener("yofo-view-change", notify);
+  };
+}
+
+const serverView = () => "owners" as const;
+
+function navigate(view: View, scroll = true) {
+  const url = new URL(window.location.href);
+  url.hash = view === "owners" ? "" : view;
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event("yofo-view-change"));
+  if (scroll && view !== "about") window.scrollTo({ top: 0, behavior: "instant" });
+  if (view === "about") requestAnimationFrame(() => scrollToId("about"));
+}
+
 export function SiteShell() {
-  const [tab, setTab] = useState<Tab>("owners");
-  const [properties, setProperties] = useState(false);
-  useReveal([tab, properties]);
+  const view = useSyncExternalStore(subscribe, currentView, serverView);
+  const properties = view === "properties" || view === "listings";
+  const tab = view === "tenants" || view === "bhumepay" ? view : "owners";
+  useReveal([view]);
 
-  const onTab = (next: Tab) => {
-    setTab(next);
-    setProperties(false);
-    document.title = `${TAB_TITLES[next]} | YoFo Homes: Your Own Freedom`;
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
-  const onProperties = () => {
-    setProperties(true);
-    document.title = "Properties in Bengaluru | YoFo Homes: Your Own Freedom";
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
-  const onAbout = () => {
-    setProperties(false);
-    requestAnimationFrame(() => scrollToId("about"));
-  };
+  useLayoutEffect(() => {
+    document.title = properties
+      ? "Properties in Bengaluru | YoFo Homes: Your Own Freedom"
+      : `${view === "about" ? "About Us" : TAB_TITLES[tab]} | YoFo Homes: Your Own Freedom`;
+  }, [view, properties, tab]);
 
-  useEffect(() => {
-    // Deep links from standalone routes (/#tenants, /#properties, ...) open the matching view.
-    const h = window.location.hash.slice(1);
-    if (h === "owners" || h === "tenants" || h === "bhumepay") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read location.hash after hydration
-      setTab(h);
-    } else if (h === "properties") {
-      setProperties(true);
-    } else if (h === "about") {
-      requestAnimationFrame(() => scrollToId("about"));
+  useLayoutEffect(() => {
+    function scrollToView() {
+      const hash = window.location.hash;
+      if (hash === "#about") requestAnimationFrame(() => scrollToId("about"));
+      else if (hash === "#owners" || currentView() !== "owners") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
+    scrollToView();
+    window.addEventListener("hashchange", scrollToView);
+    return () => window.removeEventListener("hashchange", scrollToView);
   }, []);
+
+  const onTab = (next: Tab) => navigate(next);
+  const onProperties = () => navigate("properties");
+  const onAbout = () => navigate("about");
+  const onHome = () => navigate("owners");
+  const onFooterHome = () => {
+    if (view !== "owners") return onHome();
+    navigate("owners", false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const onKindChange = (kind: PropertiesKind) =>
+    navigate(kind === "Properties" ? "listings" : "properties", false);
 
   return (
     <div className="v2">
-      <Header tab={tab} onTab={onTab} onAbout={onAbout} onProperties={onProperties} propsActive={properties} />
+      <Header
+        tab={tab}
+        onTab={onTab}
+        onAbout={onAbout}
+        onProperties={onProperties}
+        onHome={onHome}
+        propsActive={properties}
+      />
       <main>
         {properties ? (
           <>
-            <Properties />
+            <Properties
+              key={view}
+              kind={view === "listings" ? "Properties" : "Societies"}
+              onKindChange={onKindChange}
+            />
             <Enquiry />
           </>
         ) : (
@@ -77,7 +129,10 @@ export function SiteShell() {
               <>
                 <Problem />
                 <AssuredModel />
-                <Estimator kicker="The BHuME Pay Advantage" title={["What this could look like", "for you."]} />
+                <Estimator
+                  kicker="The BHuME Pay Advantage"
+                  title={["What this could look like", "for you."]}
+                />
                 <OwnerEarnings />
                 <HowItWorks />
                 <Process tab={tab} />
@@ -88,7 +143,10 @@ export function SiteShell() {
             {tab === "tenants" && (
               <>
                 <TenantView />
-                <Estimator kicker="The BHuME Pay Advantage" title={["What this could look like", "for you."]} />
+                <Estimator
+                  kicker="The BHuME Pay Advantage"
+                  title={["What this could look like", "for you."]}
+                />
                 <HowItWorks />
                 <Process tab={tab} />
                 <CtaBand />
@@ -97,7 +155,10 @@ export function SiteShell() {
             {tab === "bhumepay" && (
               <>
                 <BhumeView />
-                <Estimator kicker="Land Asset-Backed. Structured. Transparent." title={["See what your deposit", "could earn."]} />
+                <Estimator
+                  kicker="Land Asset-Backed. Structured. Transparent."
+                  title={["See what your deposit", "could earn."]}
+                />
                 <Process tab={tab} />
                 <CtaBand />
               </>
@@ -108,7 +169,7 @@ export function SiteShell() {
           </>
         )}
       </main>
-      <Footer onTab={onTab} onAbout={onAbout} onProperties={onProperties} />
+      <Footer onTab={onTab} onAbout={onAbout} onProperties={onProperties} onHome={onFooterHome} />
       <CallbackModal />
     </div>
   );
