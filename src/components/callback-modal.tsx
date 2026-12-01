@@ -82,8 +82,8 @@ export function CallbackModal() {
       <div className="cfloat">
         {menuOpen && (
           <div className="cf-card">
-            <span className="cf-av" aria-hidden="true">
-              <Logo size={40} />
+            <span className="cf-av" aria-hidden="true" style={{ background: "#1C2437", color: "#F1EEE5" }}>
+              <Logo size={26} />
             </span>
             <h4>We&apos;re available.</h4>
             <p>Want to list a property or rent one?</p>

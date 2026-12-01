@@ -1,19 +1,36 @@
+const GOLD = "#C8A563";
+
 export function Logo({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size * 1.1} viewBox="0 0 80 88" fill="none" aria-hidden="true">
+    <svg
+      width={size}
+      height={Math.round(size * (136 / 120))}
+      viewBox="0 0 120 136"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
-        d="M16 30 L40 10 L64 30 V68 C64 72.4 60.4 76 56 76 H24 C19.6 76 16 72.4 16 68 Z"
-        stroke="var(--gold)"
-        strokeWidth="2.4"
+        d="M5 41.5 L60 4.5 L115 41.5 V120.5 Q115 131.5 104 131.5 H16 Q5 131.5 5 120.5 Z"
+        stroke={GOLD}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
       />
       <path
-        d="M24 36 V62 M24 42 H34 M24 50 H32 M40 18 V54 M29 29 L40 18 L51 29 M56 36 V62 M56 42 H65 M56 50 H63"
+        d="M20 48.5 L54 26.5 M66 26.5 L100 48.5 M16 123 H104"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeOpacity={0.55}
+        strokeWidth="1.25"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <circle cx="40" cy="63" r="6" stroke="var(--gold)" strokeWidth="2" />
-      <circle cx="40" cy="63" r="1.8" fill="var(--gold)" />
+      <path
+        d="M60 14.5 V65.5 L37 97.5 M60 65.5 L83 97.5 M27 49.5 V117.5 M27 66.5 H46 M27 83.5 H46 M93 49.5 V117.5"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="60" cy="109" r="10" stroke={GOLD} strokeWidth="3" />
     </svg>
   );
 }

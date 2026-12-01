@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { WHATSAPP_NUMBER } from "@/lib/site";
 import { useReveal } from "@/lib/hooks";
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { SiteImage } from "@/components/site-image";
+import { listings } from "@/lib/listings";
 
 type NearbyKind = "IT Park" | "Mall" | "Metro" | "Hospital" | "Leisure" | "Hub";
 
@@ -63,51 +65,6 @@ const communities: Community[] = [
 
 const intro: string =
   "A selection of tier-1 societies across Bengaluru served by YoFo. Imagery is representative of the developments.";
-
-interface Listing {
-  name: string;
-  area: string;
-  location: string;
-  img: string;
-  tags: string[];
-  mapUrl?: string;
-}
-
-// Photos live in public/media/properties.
-const listings: Listing[] = [
-  {
-    name: "Prestige Langleigh",
-    area: "Whitefield",
-    location: "ECC Road, Whitefield",
-    img: "/media/properties/prestige-langleigh.jpg",
-    tags: [
-      "4 BHK + servant room",
-      "Villa",
-      "Fully or semi furnished",
-      "Available immediately",
-      "Pool, gardens & clubhouse",
-      "Near ITPL & metro",
-    ],
-  },
-  {
-    name: "SJR Verity",
-    area: "Sarjapur Road",
-    location: "Sarjapur Road, Bengaluru",
-    img: "/media/properties/sjr-verity.jpg",
-    tags: [
-      "3 BHK",
-      "4th floor",
-      "1,800 sq ft",
-      "3 bathrooms",
-      "Fully furnished",
-      "1 car parking",
-      "₹80,000 / month",
-      "₹3.5 lakh deposit",
-      "Available immediately",
-    ],
-    mapUrl: "https://maps.app.goo.gl/yfnEdrRCA7eR3G5Q7",
-  },
-];
 
 type Kind = "Societies" | "Properties";
 
@@ -307,30 +264,39 @@ export function Properties() {
                         <span key={t}>{t}</span>
                       ))}
                     </div>
-                    <button className="v2-prop-cta" onClick={() => enquire(l.name, l.location)}>
-                      Enquire on WhatsApp
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                      >
-                        <path d="M3 11L11 3M5 3h6v6" strokeLinecap="round" />
-                      </svg>
-                    </button>
-                    {l.mapUrl && (
-                      <a
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", alignItems: "center" }}>
+                      <button className="v2-prop-cta" onClick={() => enquire(l.name, l.location)}>
+                        Enquire on WhatsApp
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 14 14"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                        >
+                          <path d="M3 11L11 3M5 3h6v6" strokeLinecap="round" />
+                        </svg>
+                      </button>
+                      <Link
                         className="v2-prop-cta"
-                        style={{ marginLeft: 16, textDecoration: "none" }}
-                        href={l.mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        style={{ textDecoration: "none" }}
+                        href={`/properties/${l.slug}`}
                       >
-                        View on map
-                      </a>
-                    )}
+                        View details
+                      </Link>
+                      {l.mapUrl && (
+                        <a
+                          className="v2-prop-cta"
+                          style={{ textDecoration: "none" }}
+                          href={l.mapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View on map
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               ))}

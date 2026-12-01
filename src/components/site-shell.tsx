@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Header, type Tab } from "@/components/header";
 import { Estimator } from "@/components/estimator";
 import { Hero } from "@/components/hero";
@@ -47,6 +47,19 @@ export function SiteShell() {
     setProperties(false);
     requestAnimationFrame(() => scrollToId("about"));
   };
+
+  useEffect(() => {
+    // Deep links from standalone routes (/#tenants, /#properties, ...) open the matching view.
+    const h = window.location.hash.slice(1);
+    if (h === "owners" || h === "tenants" || h === "bhumepay") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read location.hash after hydration
+      setTab(h);
+    } else if (h === "properties") {
+      setProperties(true);
+    } else if (h === "about") {
+      requestAnimationFrame(() => scrollToId("about"));
+    }
+  }, []);
 
   return (
     <div className="v2">
