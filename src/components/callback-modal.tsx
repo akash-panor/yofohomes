@@ -1,23 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Link from "next/link";
 import { WHATSAPP_ENQUIRY_URL } from "@/lib/site";
 import { scrollToId } from "@/lib/hooks";
 import { Logo } from "@/components/logo";
 
-export function CallbackModal() {
+function openDialog(dialog: HTMLDialogElement | null) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
+export function CallbackModal({
+  backHref,
+  backLabel = "Back to properties",
+}: {
+  backHref?: string;
+  backLabel?: string;
+} = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [done, setDone] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
   const closeAll = () => {
     setMenuOpen(false);
     setFormOpen(false);
     setDone(false);
+    requestAnimationFrame(() => launcher.current?.focus({ preventScroll: true }));
   };
   return (
     <>
       {formOpen && (
-        <div className="cb-overlay" onClick={closeAll}>
+        <dialog ref={openDialog} className="cb-overlay" aria-label="Request a callback" onCancel={closeAll} onClick={closeAll}>
           <div className="cb-modal" onClick={(e) => e.stopPropagation()}>
             <button className="cb-x" onClick={closeAll} aria-label="Close">
               <svg
@@ -77,7 +90,7 @@ export function CallbackModal() {
               </form>
             )}
           </div>
-        </div>
+        </dialog>
       )}
       <div className="cfloat">
         {menuOpen && (
@@ -117,7 +130,30 @@ export function CallbackModal() {
             </button>
           </div>
         )}
+        {backHref && !menuOpen && !formOpen && (
+          <Link
+            className="cf-fab cf-fab-back"
+            href={backHref}
+            aria-label={backLabel}
+            title={backLabel}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+          </Link>
+        )}
         <button
+          ref={launcher}
           className={`cf-fab ${menuOpen ? "open" : ""}`}
           onClick={() => {
             setFormOpen(false);

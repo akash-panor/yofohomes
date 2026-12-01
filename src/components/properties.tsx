@@ -66,7 +66,7 @@ const communities: Community[] = [
 const intro: string =
   "A selection of tier-1 societies across Bengaluru served by YoFo. Imagery is representative of the developments.";
 
-type Kind = "Societies" | "Properties";
+export type Kind = "Societies" | "Properties";
 
 const areaGuides: Record<string, AreaGuide> = {
   Whitefield: {
@@ -178,8 +178,7 @@ const firstPart = (location: string) => location.split(",")[0].trim();
 
 const rvd = (ms: number) => ({ "--rvd": `${ms}ms` }) as CSSProperties;
 
-export function Properties() {
-  const [kind, setKind] = useState<Kind>("Societies");
+export function Properties({ kind, onKindChange }: { kind: Kind; onKindChange: (kind: Kind) => void }) {
   const locations = useMemo(
     () =>
       kind === "Societies"
@@ -224,7 +223,7 @@ export function Properties() {
               aria-selected={kind === k}
               className={kind === k ? "on" : ""}
               onClick={() => {
-                setKind(k);
+                onKindChange(k);
                 setSelected("All Bengaluru");
               }}
             >
@@ -260,11 +259,32 @@ export function Properties() {
                   <div className="v2-prop-body">
                     <h3>{l.name}</h3>
                     <div className="v2-prop-tags">
+                      {l.badge && (
+                        <span
+                          style={{
+                            color: "var(--ink)",
+                            fontWeight: 700,
+                            background: "color-mix(in srgb, var(--gold) 14%, #fff)",
+                            border: "1.5px solid var(--gold)",
+                            boxShadow:
+                              "0 4px 12px -4px color-mix(in srgb, var(--gold) 45%, transparent), 0 1px 2px rgba(30, 23, 16, 0.08)",
+                          }}
+                        >
+                          {l.badge}
+                        </span>
+                      )}
                       {l.tags.map((t) => (
                         <span key={t}>{t}</span>
                       ))}
                     </div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", alignItems: "center" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: "10px 16px",
+                        alignItems: "center",
+                      }}
+                    >
                       <button className="v2-prop-cta" onClick={() => enquire(l.name, l.location)}>
                         Enquire on WhatsApp
                         <svg

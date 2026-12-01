@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { SiteImage } from "@/components/site-image";
 
-export function PropertyGallery({ images }: { images: { src: string; alt: string }[] }) {
+export function PropertyGallery({
+  images,
+  position,
+}: {
+  images: { src: string; alt: string }[];
+  position?: string;
+}) {
   const [i, setI] = useState(0);
   const n = images.length;
   const go = (d: number) => setI((c) => (c + d + n) % n);
@@ -20,6 +26,7 @@ export function PropertyGallery({ images }: { images: { src: string; alt: string
     >
       <div className="pg-main">
         <SiteImage
+          style={{ objectPosition: position }}
           key={images[i].src}
           src={images[i].src}
           alt={images[i].alt}
