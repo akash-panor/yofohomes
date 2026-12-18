@@ -8,7 +8,6 @@ const DESCRIPTION =
   "YoFo Homes: Your Own Freedom. Premium assured-rental property management: assured rent, vacancy protection, and a deposit that earns through BHuME Pay.";
 const OG_DESCRIPTION =
   "Assured rent. A deposit that earns. Premium property management, insured by BHuME Pay.";
-const IMAGE = "/media/hero-dusk.jpg";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: OG_DESCRIPTION,
-    images: [IMAGE],
     siteName: SITE_NAME,
     type: "website",
     locale: "en_US",
@@ -27,7 +25,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: OG_DESCRIPTION,
-    images: [IMAGE],
   },
 };
 
