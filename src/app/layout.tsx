@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./catalog.css";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL, WHATSAPP_NUMBER } from "@/lib/site";
 
 const TITLE = "YoFo Homes: Your Own Freedom";

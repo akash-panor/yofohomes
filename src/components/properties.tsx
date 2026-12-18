@@ -1,218 +1,88 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { WHATSAPP_NUMBER } from "@/lib/site";
 import { useReveal } from "@/lib/hooks";
 import type { CSSProperties } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { SiteImage } from "@/components/site-image";
+import { ListingCard, SocietyCard } from "@/components/catalog-cards";
+import { Icon, placeIcon } from "@/components/icons";
+import { distance } from "@/lib/format";
 import type { Listing } from "@/lib/listings";
-
-type NearbyKind = "IT Park" | "Mall" | "Metro" | "Hospital" | "Leisure" | "Hub";
-
-interface Community {
-  name: string;
-  location: string;
-  img: string;
-  tags: string[];
-}
-
-interface AreaGuide {
-  area: string;
-  blurb: string;
-  mapQuery: string;
-  nearby: { name: string; kind: NearbyKind; dist: string }[];
-}
-
-const communities: Community[] = [
-  {
-    name: "Prestige Shantiniketan",
-    location: "Whitefield, Bengaluru",
-    img: "/media/prestige-shantiniketan.jpg",
-    tags: ["Integrated township", "2–4 BHK"],
-  },
-  {
-    name: "Sobha City",
-    location: "Thanisandra, Bengaluru",
-    img: "/media/sobha-city.jpg",
-    tags: ["Gated community", "2–3 BHK"],
-  },
-  {
-    name: "Brigade Gateway",
-    location: "Rajajinagar, Bengaluru",
-    img: "/media/brigade-gateway.jpg",
-    tags: ["City-centre enclave", "2–4 BHK"],
-  },
-  {
-    name: "Sobha Victoria Park",
-    location: "Hennur, Bengaluru",
-    img: "/media/sobha-victoria-park.jpg",
-    tags: ["Victorian-styled", "2–3 BHK"],
-  },
-  {
-    name: "Purva Orient Grand",
-    location: "Jayanagar, Bengaluru",
-    img: "/media/purva-orient-grand.jpg",
-    tags: ["Boutique high-rise", "3–4 BHK"],
-  },
-  {
-    name: "Prestige Shantiniketan (Aerial)",
-    location: "Whitefield, Bengaluru",
-    img: "/media/shantiniketan-aerial.jpg",
-    tags: ["100+ acre township", "Premium towers"],
-  },
-];
-
-const intro: string =
-  "A selection of tier-1 societies across Bengaluru served by YoFo. Imagery is representative of the developments.";
+import type { Society } from "@/lib/societies";
 
 export type Kind = "Societies" | "Properties";
 
-const areaGuides: Record<string, AreaGuide> = {
-  Whitefield: {
-    area: "Whitefield",
-    blurb:
-      "Bengaluru’s original IT corridor: tech parks, malls and the Purple Line metro, all within minutes.",
-    mapQuery: "IT parks near Whitefield, Bengaluru",
-    nearby: [
-      {
-        name: "ITPL (International Tech Park)",
-        kind: "IT Park",
-        dist: "5 min",
-      },
-      { name: "Brigade Tech Park", kind: "IT Park", dist: "8 min" },
-      { name: "EPIP Zone", kind: "IT Park", dist: "10 min" },
-      { name: "Phoenix Marketcity", kind: "Mall", dist: "8 min" },
-      { name: "Forum Neighbourhood Mall", kind: "Mall", dist: "6 min" },
-      {
-        name: "Whitefield Metro (Purple Line)",
-        kind: "Metro",
-        dist: "5 min",
-      },
-      { name: "Manipal Hospital", kind: "Hospital", dist: "7 min" },
-    ],
-  },
-  Thanisandra: {
-    area: "Thanisandra",
-    blurb:
-      "North Bengaluru’s growth corridor, anchored by Manyata Tech Park and fast airport access.",
-    mapQuery: "Manyata Tech Park, Thanisandra, Bengaluru",
-    nearby: [
-      { name: "Manyata Tech Park", kind: "IT Park", dist: "5 min" },
-      { name: "Karle Town Centre", kind: "Hub", dist: "8 min" },
-      { name: "Elements Mall", kind: "Mall", dist: "8 min" },
-      { name: "Nagawara Junction", kind: "Hub", dist: "10 min" },
-      { name: "Hebbal Flyover", kind: "Hub", dist: "12 min" },
-      { name: "Kempegowda Intl Airport", kind: "Hub", dist: "35 min" },
-    ],
-  },
-  Rajajinagar: {
-    area: "Rajajinagar",
-    blurb:
-      "A central, established address: World Trade Center, Orion Mall and Green Line metro next door.",
-    mapQuery: "World Trade Center Bengaluru, Rajajinagar",
-    nearby: [
-      {
-        name: "World Trade Center Bengaluru",
-        kind: "IT Park",
-        dist: "3 min",
-      },
-      { name: "Orion Mall", kind: "Mall", dist: "4 min" },
-      {
-        name: "Rajajinagar Metro (Green Line)",
-        kind: "Metro",
-        dist: "4 min",
-      },
-      { name: "ISKCON Temple", kind: "Leisure", dist: "6 min" },
-      { name: "Malleshwaram Market", kind: "Hub", dist: "8 min" },
-      {
-        name: "Manasa / Columbia Asia Hospital",
-        kind: "Hospital",
-        dist: "6 min",
-      },
-    ],
-  },
-  Hennur: {
-    area: "Hennur",
-    blurb:
-      "Leafy, fast-growing North-East corridor between Manyata Tech Park and the airport road.",
-    mapQuery: "Hennur, Bengaluru",
-    nearby: [
-      { name: "Manyata Tech Park", kind: "IT Park", dist: "12 min" },
-      { name: "Karle Town Centre", kind: "Hub", dist: "12 min" },
-      { name: "Hennur Bagalur Road", kind: "Hub", dist: "4 min" },
-      { name: "Elements Mall", kind: "Mall", dist: "14 min" },
-      { name: "Byg Brewski Hennur", kind: "Leisure", dist: "8 min" },
-      { name: "Kempegowda Intl Airport", kind: "Hub", dist: "30 min" },
-    ],
-  },
-  Jayanagar: {
-    area: "Jayanagar",
-    blurb:
-      "Classic South Bengaluru: tree-lined blocks, Lalbagh, and quick links to Koramangala and Electronic City.",
-    mapQuery: "Jayanagar, Bengaluru",
-    nearby: [
-      { name: "Lalbagh Botanical Garden", kind: "Leisure", dist: "6 min" },
-      { name: "Jayanagar 4th Block Complex", kind: "Hub", dist: "4 min" },
-      { name: "South End Circle Metro", kind: "Metro", dist: "5 min" },
-      { name: "Forum Mall, Koramangala", kind: "Mall", dist: "15 min" },
-      { name: "Electronic City", kind: "IT Park", dist: "25 min" },
-      { name: "Jayadeva Hospital", kind: "Hospital", dist: "8 min" },
-    ],
-  },
+const ALL = "All Bengaluru";
+
+const intros: Record<Kind, string> = {
+  Societies:
+    "Tier-1 gated societies across Bengaluru that YoFo manages homes in. Open one to see its amenities, what is nearby and the homes for rent there now.",
+  Properties:
+    "Homes for rent that YoFo manages end to end: the rent, deposit and terms are up front, and every listing shows what is in the home and around it.",
 };
 
-const kindIcons: Record<NearbyKind, string> = {
-  "IT Park":
-    "M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h16M4 21H2m18 0h-2M14 9h4a2 2 0 0 1 2 2v10M8 7h2m-2 4h2m-2 4h2m6-4h2m-2 4h2",
-  Mall: "M3 9l1-5h16l1 5M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9zm6 12v-6h6v6",
-  Metro:
-    "M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm0 14l-2 4m14-4l2 4M9 8h6M8.5 13.5h.01M15.5 13.5h.01",
-  Hospital: "M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4zm-2.5 8h5M12 8.5v5",
-  Leisure:
-    "M12 3v3m0 12v3m9-9h-3M6 12H3m14.5-5.5l-2 2m-7 7l-2 2m11 0l-2-2m-7-7l-2-2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
-  Hub: "M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10zm0-8a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+/** One map pin and list row per place in the area, nearest distance kept. */
+interface AreaGuide {
+  area: string;
+  blurb: string;
+  nearby: { name: string; kind: string; kindLabel: string; distanceM: number }[];
+}
+
+const PIN_CLASS: Record<string, string> = {
+  tech_park: "itpark",
+  mall: "mall",
+  metro_station: "metro",
+  hospital: "hospital",
+  school: "leisure",
+  airport: "hub",
 };
 
-const firstPart = (location: string) => location.split(",")[0].trim();
+function areaGuide(area: string, societies: Society[]): AreaGuide | null {
+  const here = societies.filter((s) => s.locality.name === area);
+  if (!here.length) return null;
+  const places = new Map<string, AreaGuide["nearby"][number]>();
+  for (const s of here)
+    for (const p of s.nearby) {
+      const seen = places.get(p.name);
+      if (!seen || p.distanceM < seen.distanceM)
+        places.set(p.name, { name: p.name, kind: p.kind, kindLabel: p.kindLabel, distanceM: p.distanceM });
+    }
+  const homes = here.reduce((n, s) => n + s.homes.count, 0);
+  const blurb = [
+    `${here.length} ${here.length === 1 ? "society" : "societies"} in ${area}`,
+    homes ? `${homes} ${homes === 1 ? "home" : "homes"} for rent right now` : "homes opening up soon",
+  ].join(", ");
+  return {
+    area,
+    blurb: `${blurb}. Distances are from the societies we manage here.`,
+    nearby: [...places.values()].sort((a, b) => a.distanceM - b.distanceM).slice(0, 7),
+  };
+}
 
 const rvd = (ms: number) => ({ "--rvd": `${ms}ms` }) as CSSProperties;
 
 export function Properties({
   listings,
+  societies,
   kind,
   onKindChange,
 }: {
   listings: Listing[];
+  societies: Society[];
   kind: Kind;
   onKindChange: (kind: Kind) => void;
 }) {
-  const locations = useMemo(
-    () =>
+  const locations = useMemo(() => {
+    const names =
       kind === "Societies"
-        ? ["All Bengaluru", ...Object.keys(areaGuides)]
-        : ["All Bengaluru", ...Array.from(new Set(listings.map((l) => l.area).filter(Boolean)))],
-    [kind, listings],
-  );
-  const router = useRouter();
-  const [selected, setSelected] = useState("All Bengaluru");
+        ? societies.map((s) => s.locality.name)
+        : listings.map((l) => l.locality?.name ?? "");
+    return [ALL, ...Array.from(new Set(names.filter(Boolean))).sort()];
+  }, [kind, listings, societies]);
+  const [selected, setSelected] = useState(ALL);
   useReveal([selected, kind]);
-  const visible = communities.filter(
-    (c) => selected === "All Bengaluru" || firstPart(c.location) === selected,
-  );
-  const visibleListings = listings.filter(
-    (l) => selected === "All Bengaluru" || l.area === selected,
-  );
-  const guide = kind === "Societies" && selected !== "All Bengaluru" ? areaGuides[selected] : null;
-  const enquire = (name: string, location: string) => {
-    const text = `Hi YoFo Homes! I'm interested in ${name} (${location}). Please share availability and details.`;
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
-      "_blank",
-      "noopener",
-    );
-  };
+  const visible = societies.filter((s) => selected === ALL || s.locality.name === selected);
+  const visibleListings = listings.filter((l) => selected === ALL || l.locality?.name === selected);
+  const guide = kind === "Societies" && selected !== ALL ? areaGuide(selected, societies) : null;
   return (
     <section className="v2-sec v2-props" id="properties">
       <div className="v2-wrap">
@@ -222,7 +92,7 @@ export function Properties({
             Tier-1 homes across <em>Bengaluru.</em>
           </h2>
           <p className="sec-sub" style={{ maxWidth: "60ch" }}>
-            {intro}
+            {intros[kind]}
           </p>
         </div>
         <div className="v2-locbar rv" role="tablist" aria-label="Listing type">
@@ -260,115 +130,9 @@ export function Properties({
         >
           <div className="v2-props-list">
             {kind === "Properties" &&
-              visibleListings.map((l, i) => (
-                <article
-                  key={l.slug}
-                  className="v2-prop rv"
-                  style={{ ...rvd(i * 70), cursor: "pointer" }}
-                  onClick={(e) => {
-                    // Buttons and links inside the card keep their own action.
-                    if ((e.target as HTMLElement).closest("a, button")) return;
-                    router.push(`/properties/${l.slug}`);
-                  }}
-                >
-                  <div className="v2-prop-img">
-                    <SiteImage src={l.img} alt={l.name} sizes="(max-width: 700px) 100vw, 400px" />
-                    <span className="v2-prop-loc">{l.location}</span>
-                  </div>
-                  <div className="v2-prop-body">
-                    <h3>{l.name}</h3>
-                    <div className="v2-prop-tags">
-                      {l.badge && (
-                        <span
-                          style={{
-                            color: "var(--ink)",
-                            fontWeight: 700,
-                            background: "color-mix(in srgb, var(--gold) 14%, #fff)",
-                            border: "1.5px solid var(--gold)",
-                            boxShadow:
-                              "0 4px 12px -4px color-mix(in srgb, var(--gold) 45%, transparent), 0 1px 2px rgba(30, 23, 16, 0.08)",
-                          }}
-                        >
-                          {l.badge}
-                        </span>
-                      )}
-                      {l.tags.map((t) => (
-                        <span key={t}>{t}</span>
-                      ))}
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "10px 16px",
-                        alignItems: "center",
-                      }}
-                    >
-                      <button className="v2-prop-cta" onClick={() => enquire(l.name, l.location)}>
-                        Enquire on WhatsApp
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 14 14"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                        >
-                          <path d="M3 11L11 3M5 3h6v6" strokeLinecap="round" />
-                        </svg>
-                      </button>
-                      <Link
-                        className="v2-prop-cta"
-                        style={{ textDecoration: "none" }}
-                        href={`/properties/${l.slug}`}
-                      >
-                        View details
-                      </Link>
-                      {l.mapUrl && (
-                        <a
-                          className="v2-prop-cta"
-                          style={{ textDecoration: "none" }}
-                          href={l.mapUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          View on map
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
+              visibleListings.map((l, i) => <ListingCard key={l.slug} listing={l} style={rvd(i * 70)} />)}
             {kind === "Societies" &&
-              visible.map((c, i) => (
-                <article key={c.name + i} className="v2-prop rv" style={rvd(i * 70)}>
-                  <div className="v2-prop-img">
-                    <SiteImage src={c.img} alt={c.name} sizes="(max-width: 700px) 100vw, 400px" />
-                    <span className="v2-prop-loc">{c.location}</span>
-                  </div>
-                  <div className="v2-prop-body">
-                    <h3>{c.name}</h3>
-                    <div className="v2-prop-tags">
-                      {c.tags.map((t) => (
-                        <span key={t}>{t}</span>
-                      ))}
-                    </div>
-                    <button className="v2-prop-cta" onClick={() => enquire(c.name, c.location)}>
-                      Enquire on WhatsApp
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                      >
-                        <path d="M3 11L11 3M5 3h6v6" strokeLinecap="round" />
-                      </svg>
-                    </button>
-                  </div>
-                </article>
-              ))}
+              visible.map((s, i) => <SocietyCard key={s.slug} society={s} style={rvd(i * 70)} />)}
             {((kind === "Societies" && visible.length === 0) ||
               (kind === "Properties" && visibleListings.length === 0)) && (
               <p className="v2-props-none">
@@ -418,7 +182,7 @@ export function Properties({
                       return (
                         <span
                           key={n.name}
-                          className={`v2-cmap-pin k-${n.kind.replace(" ", "").toLowerCase()}`}
+                          className={`v2-cmap-pin k-${PIN_CLASS[n.kind] ?? "hub"}`}
                           style={
                             {
                               left: `${left}%`,
@@ -427,18 +191,7 @@ export function Properties({
                             } as CSSProperties
                           }
                         >
-                          <svg
-                            width="11"
-                            height="11"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d={kindIcons[n.kind]} />
-                          </svg>
+                          <Icon name={placeIcon(n.kind)} size={11} strokeWidth={2} />
                           {n.name}
                         </span>
                       );
@@ -455,23 +208,12 @@ export function Properties({
                   <ul>
                     {guide.nearby.map((n) => (
                       <li key={n.name}>
-                        <svg
-                          width="15"
-                          height="15"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d={kindIcons[n.kind]} />
-                        </svg>
+                        <Icon name={placeIcon(n.kind)} size={15} />
                         <div>
                           <b>{n.name}</b>
-                          <span>{n.kind}</span>
+                          <span>{n.kindLabel}</span>
                         </div>
-                        <em>{n.dist}</em>
+                        <em>{distance(n.distanceM)}</em>
                       </li>
                     ))}
                   </ul>

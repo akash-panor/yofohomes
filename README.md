@@ -39,12 +39,17 @@ This is a port of an existing Vite + React SPA. The goal was a pixel-identical r
 ```
 src/
   app/              layout.tsx (metadata, JSON-LD, font preload), page.tsx, robots.ts,
-                    sitemap.ts, icon.svg, not-found/error/global-error, api/geo/route.ts
+                    sitemap.ts, icon.svg, not-found/error/global-error, api/geo/route.ts,
+                    catalog.css (cards and detail pages), properties/[id], societies/[slug]
   components/       one file per section; site-shell.tsx composes them
   lib/
     site.ts         constants: SITE_URL, BHUME_URL, SUPPORT_EMAIL, WHATSAPP_*
     hooks.ts        useReveal, useTween, scrollToId
-    format.ts       formatINR (Indian digit grouping)
+    format.ts       formatINR, rupees, distance and other display helpers
+    api.ts          server-only fetch of the admin API's public catalog
+    api-auth.ts     Google ID token for the private API (Vercel OIDC or a key)
+    listings.ts     listing contract (mirrors the admin's public.ts) and fetchers
+    societies.ts    society contract and fetchers
     content.ts      shared copy/data used by more than one component
     image-sizes.ts  GENERATED image dimensions for SiteImage (do not edit)
 public/
@@ -66,11 +71,13 @@ Components that need hooks or handlers are `"use client"`; static ones (e.g. `pr
 
 **Contact details / links**: edit `src/lib/site.ts`. `BHUME_URL` is currently a `kimi.page` placeholder, replace it with the real BHuME Pay URL. `WHATSAPP_NUMBER` also feeds the JSON-LD telephone in `layout.tsx`.
 
-**Societies (existing cards) and Properties (rental listings)**: both live in `src/components/properties.tsx`.
+**Societies and Properties (rental listings)**: both come from the admin app (yofohomes-admin): edit and publish them there. Societies are building pages published from a building's "Society page" screen; listings are homes. The site reads `GET /public/societies` and `GET /public/listings`.
 
-- Societies: `communities` array. Area guides for the map panel: `areaGuides`.
-- Listings: `listings` array. Add an object with `name`, `area`, `location`, `img`, `tags` (and optional `mapUrl`). The location filter is derived from `area`. Card shape and CSS are shared with Societies.
-- Photos: put them through `scripts/optimize-image.sh` (ImageMagick required):
+- Cards: `src/components/catalog-cards.tsx`; the Societies/Properties view and its area guide: `src/components/properties.tsx` (the guide is built from the published societies' nearby places).
+- Detail pages: `src/app/properties/[id]/page.tsx` and `src/app/societies/[slug]/page.tsx`, built from `src/components/catalog-detail.tsx`. Icons: `src/components/icons.tsx` (amenity and place icons are keyed by the admin's codes).
+- Styles: `src/app/catalog.css`, on the site's own tokens. The admin's editor preview copies it with `scripts/sync-site-preview.sh` in yofohomes-admin; run that after changing the markup or CSS here.
+- A snapshot published before the current contract (no `home` object) is skipped until it is republished.
+- Local site photos (hero and the like) go through `scripts/optimize-image.sh` (ImageMagick required):
 
   ```bash
   scripts/optimize-image.sh ~/Downloads/photo.jpg my-listing   # -> public/media/properties/my-listing.jpg, 1200px, q82
@@ -88,10 +95,14 @@ Components that need hooks or handlers are `"use client"`; static ones (e.g. `pr
 
 | Variable               | Use                                                                              |
 | ---------------------- | -------------------------------------------------------------------------------- |
-| `LISTINGS_API_URL`     | Admin API base URL; listings come from `GET /public/listings` (cached 5 min, tag `listings`). API down = empty list, build still passes. |
+| `LISTINGS_API_URL`     | Admin API base URL; listings and societies come from `GET /public/listings` and `/public/societies` (cached 5 min, tags `listings`, `societies`). API down = empty list, build still passes. |
+| `API_AUTH`             | How to authenticate to the private API: `vercel`, `key` or `none`. Default: `key` if `GCP_SERVICE_ACCOUNT_KEY` is set, `vercel` if `GCP_WORKLOAD_IDENTITY_POOL_ID` is set, else `none` (local API). |
+| `GCP_PROJECT_NUMBER`, `GCP_WORKLOAD_IDENTITY_POOL_ID`, `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID`, `GCP_SERVICE_ACCOUNT_EMAIL` | Keyless access on Vercel (Workload Identity Federation). Values: `terraform output vercel_env` in yofohomes-admin/infra. Needs Vercel OIDC federation on for the project. |
+| `GCP_SERVICE_ACCOUNT_KEY` | Fallback: the `yofo-site` key JSON (raw or base64). Server-only; prefer OIDC. |
+| `API_AUDIENCE`         | ID token audience when `LISTINGS_API_URL` is a custom domain; set it to the API's `run.app` URL. Default: `LISTINGS_API_URL`. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, sitemap, robots. Default `https://www.yofohomes.com` |
 
-No database, no auth, no server state. "Request callback" and enquiry buttons open WhatsApp (`wa.me`) or `mailto:`; nothing is stored.
+No database, no user auth, no server state (the server holds only a cached Google ID token for the API). "Request callback" and enquiry buttons open WhatsApp (`wa.me`) or `mailto:`; nothing is stored.
 
 ## CI and deploy
 

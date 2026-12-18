@@ -7,3 +7,9 @@ export const WHATSAPP_NUMBER = "917090507355";
 export const WHATSAPP_ENQUIRY_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Hi YoFo Homes! I'd like to enquire. I am a: Property owner / Tenant / Investor. My property or requirement is in (area): ",
 )}`;
+
+/** WhatsApp chat with a prefilled enquiry about one home or society. */
+export const whatsappAbout = (name: string, where: string) =>
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `Hi YoFo Homes! I'm interested in ${name}${where ? ` (${where})` : ""}. Please share availability and details.`,
+  )}`;

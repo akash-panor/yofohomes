@@ -29,7 +29,8 @@ A pixel-faithful port of a Vite SPA. One route (`/`); the "pages" (owners / tena
 
 ## Where things are
 
-- Listings: fetched from the admin API (`LISTINGS_API_URL`) in `src/lib/listings.ts`; edit them in yofohomes-admin. Societies: `src/components/properties.tsx` (`communities`, `areaGuides`).
+- Listings and societies: fetched from the admin API (`LISTINGS_API_URL`) in `src/lib/listings.ts` and `src/lib/societies.ts` (types mirror yofohomes-admin `packages/shared/src/public.ts`); edit them in yofohomes-admin. The API is private: `src/lib/api-auth.ts` adds the Google ID token.
+- Catalog UI: `src/components/catalog-cards.tsx`, `catalog-detail.tsx`, `icons.tsx`; styles in `src/app/catalog.css` (site tokens only). Routes `/properties/[id]` and `/societies/[slug]`. After changing them, run yofohomes-admin `apps/web/scripts/sync-site-preview.sh` so the editor preview matches.
 - Shared hooks: `src/lib/hooks.ts` (`useReveal`, `useTween`, `scrollToId`); money formatting: `src/lib/format.ts`.
 - Headers, caching, Cache Components flags: `next.config.ts`.
 - Metadata and JSON-LD: `src/app/layout.tsx`.

@@ -7,12 +7,14 @@ export function PropertyGallery({
   images,
   position,
 }: {
-  images: { src: string; alt: string }[];
+  images: { src: string; alt: string; roomLabel?: string }[];
   position?: string;
 }) {
   const [i, setI] = useState(0);
   const n = images.length;
   const go = (d: number) => setI((c) => (c + d + n) % n);
+  if (n === 0) return null;
+  const caption = images[i].roomLabel;
   return (
     <div
       className="pg"
@@ -33,6 +35,16 @@ export function PropertyGallery({
           sizes="(max-width: 1180px) 100vw, 1100px"
           priority={i === 0}
         />
+        {(n > 1 || caption) && (
+          <span className="pg-cap" aria-live="polite">
+            {caption}
+            {n > 1 && (
+              <b>
+                {i + 1} / {n}
+              </b>
+            )}
+          </span>
+        )}
         {n > 1 && (
           <>
             <button className="pg-arrow prev" aria-label="Previous photo" onClick={() => go(-1)}>
@@ -50,7 +62,7 @@ export function PropertyGallery({
             <button
               key={im.src}
               className={k === i ? "on" : ""}
-              aria-label={`Show photo ${k + 1}`}
+              aria-label={`Show photo ${k + 1}${im.roomLabel ? `, ${im.roomLabel}` : ""}`}
               aria-current={k === i}
               onClick={() => setI(k)}
             >

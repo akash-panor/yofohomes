@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { getListings } from "@/lib/listings";
+import { getSocieties } from "@/lib/societies";
 
 async function Listings() {
-  return <SiteShell listings={await getListings()} />;
+  const [listings, societies] = await Promise.all([getListings(), getSocieties()]);
+  return <SiteShell listings={listings} societies={societies} />;
 }
 
 export default function Page() {
