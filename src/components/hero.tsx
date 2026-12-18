@@ -175,7 +175,11 @@ export function Hero({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
               <>
                 <label className="v2-field">
                   <span>Location</span>
-                  <select value={location} onChange={(e) => setLocation(e.target.value)}>
+                  <select
+                    name="location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  >
                     {locations.map((v) => (
                       <option key={v}>{v}</option>
                     ))}
@@ -183,7 +187,11 @@ export function Hero({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
                 </label>
                 <label className="v2-field">
                   <span>Property Type</span>
-                  <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
+                  <select
+                    name="propertyType"
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                  >
                     {propertyTypes.map((v) => (
                       <option key={v}>{v}</option>
                     ))}
@@ -191,7 +199,11 @@ export function Hero({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
                 </label>
                 <label className="v2-field">
                   <span>{tab === "owners" ? "Expected Rent" : "Rent Range"}</span>
-                  <select value={rentRange} onChange={(e) => setRentRange(e.target.value)}>
+                  <select
+                    name="rentRange"
+                    value={rentRange}
+                    onChange={(e) => setRentRange(e.target.value)}
+                  >
                     {rentRanges.map((v) => (
                       <option key={v}>{v}</option>
                     ))}
@@ -199,7 +211,11 @@ export function Hero({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
                 </label>
                 <label className="v2-field">
                   <span>Configuration</span>
-                  <select value={configuration} onChange={(e) => setConfiguration(e.target.value)}>
+                  <select
+                    name="configuration"
+                    value={configuration}
+                    onChange={(e) => setConfiguration(e.target.value)}
+                  >
                     {configurations.map((v) => (
                       <option key={v}>{v}</option>
                     ))}
@@ -210,6 +226,7 @@ export function Hero({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
               <label className="v2-field grow">
                 <span>Investment Range</span>
                 <select
+                  name="investmentRange"
                   value={investmentRange}
                   onChange={(e) => setInvestmentRange(e.target.value)}
                 >

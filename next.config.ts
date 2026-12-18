@@ -17,7 +17,8 @@ const mediaPatterns = [
 ] as const;
 
 const nextConfig: NextConfig = {
-  images: { remotePatterns: [...mediaPatterns] },
+  // 80 is the hero quality (hero.tsx); Next 16 coerces unlisted qualities to the nearest entry.
+  images: { remotePatterns: [...mediaPatterns], qualities: [75, 80] },
   cacheComponents: true,
   partialPrefetching: true,
   reactStrictMode: true,

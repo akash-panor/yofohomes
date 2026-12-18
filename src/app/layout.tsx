@@ -44,7 +44,7 @@ const organizationJsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-US" data-view="owners">
+    <html lang="en-US" data-view="owners" data-scroll-behavior="smooth">
       <head>
         <link
           rel="preload"

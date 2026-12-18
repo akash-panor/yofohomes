@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PropertyChrome } from "@/components/property-chrome";
 import { PropertyGallery } from "@/components/property-gallery";
 import { Enquiry } from "@/components/enquiry";
+import { RevealOnMount } from "@/components/reveal-on-mount";
 import { getListing, getListings } from "@/lib/listings";
 import { SITE_NAME, WHATSAPP_NUMBER } from "@/lib/site";
 import "./property.css";
@@ -112,6 +113,8 @@ async function Listing({ params }: Props) {
           </div>
         </div>
       </section>
+      {/* Reveal runs here, not in the chrome: the listing streams in after the chrome mounts. */}
+      <RevealOnMount />
     </>
   );
 }
