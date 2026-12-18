@@ -49,3 +49,6 @@ next-env.d.ts
 # raw asset drops
 *.zip
 *.pdf
+
+# local archive of removed listings
+/.archive/

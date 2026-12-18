@@ -19,6 +19,7 @@ import { Enquiry } from "@/components/enquiry";
 import { Footer } from "@/components/footer";
 import { Properties, type Kind as PropertiesKind } from "@/components/properties";
 import { CallbackModal } from "@/components/callback-modal";
+import type { Listing } from "@/lib/listings";
 import { useReveal, scrollToId } from "@/lib/hooks";
 
 const TAB_TITLES: Record<Tab, string> = {
@@ -65,7 +66,7 @@ function navigate(view: View, scroll = true) {
   if (view === "about") requestAnimationFrame(() => scrollToId("about"));
 }
 
-export function SiteShell() {
+export function SiteShell({ listings }: { listings: Listing[] }) {
   const view = useSyncExternalStore(subscribe, currentView, serverView);
   const properties = view === "properties" || view === "listings";
   const tab = view === "tenants" || view === "bhumepay" ? view : "owners";
@@ -117,6 +118,7 @@ export function SiteShell() {
           <>
             <Properties
               key={view}
+              listings={listings}
               kind={view === "listings" ? "Properties" : "Societies"}
               onKindChange={onKindChange}
             />

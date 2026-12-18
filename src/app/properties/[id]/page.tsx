@@ -1,29 +1,28 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PropertyChrome } from "@/components/property-chrome";
 import { PropertyGallery } from "@/components/property-gallery";
 import { Enquiry } from "@/components/enquiry";
-import { imageSizes } from "@/lib/image-sizes";
-import { listings } from "@/lib/listings";
+import { getListing, getListings } from "@/lib/listings";
 import { SITE_NAME, WHATSAPP_NUMBER } from "@/lib/site";
 import "./property.css";
 
 type Props = { params: Promise<{ id: string }> };
 
-export function generateStaticParams() {
-  return listings.map((l) => ({ id: l.slug }));
+export async function generateStaticParams() {
+  const listings = await getListings();
+  // Cache Components requires at least one param; the placeholder renders notFound().
+  return listings.length ? listings.map((l) => ({ id: l.slug })) : [{ id: "_" }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const l = listings.find((x) => x.slug === id);
+  const l = await getListing(id);
   if (!l) return {};
   const title = `${l.name}, ${l.location} | ${SITE_NAME}`;
-  const shareImage = `/media/properties/${l.slug}-share.jpg`;
   const description = l.shortDescription ?? l.summary;
-  const urlForImage = imageSizes[shareImage] ? shareImage : l.gallery[0].src;
-  const [width, height] = imageSizes[urlForImage];
-  const images = [{ url: urlForImage, width, height, alt: l.gallery[0].alt }];
+  const images = [{ url: l.og || l.img, alt: l.gallery[0]?.alt ?? l.name }];
   const url = `/properties/${l.slug}`;
   return {
     title,
@@ -42,14 +41,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: Props) {
+// The chrome is static; the listing streams in, so client navigations stay instant.
+export default function Page({ params }: Props) {
+  return (
+    <PropertyChrome>
+      <Suspense fallback={<section className="v2-sec pd-top" />}>
+        <Listing params={params} />
+      </Suspense>
+      <Enquiry />
+    </PropertyChrome>
+  );
+}
+
+async function Listing({ params }: Props) {
   const { id } = await params;
-  const l = listings.find((x) => x.slug === id);
+  const l = await getListing(id);
   if (!l) notFound();
   const text = `Hi YoFo Homes! I'm interested in ${l.name} (${l.location}). Please share availability and details.`;
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   return (
-    <PropertyChrome>
+    <>
       <section className="v2-sec pd-top">
         <div className="v2-wrap">
           <div className="v2-head rv">
@@ -101,7 +112,6 @@ export default async function Page({ params }: Props) {
           </div>
         </div>
       </section>
-      <Enquiry />
-    </PropertyChrome>
+    </>
   );
 }

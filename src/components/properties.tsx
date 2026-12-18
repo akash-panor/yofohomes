@@ -5,8 +5,9 @@ import { WHATSAPP_NUMBER } from "@/lib/site";
 import { useReveal } from "@/lib/hooks";
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SiteImage } from "@/components/site-image";
-import { listings } from "@/lib/listings";
+import type { Listing } from "@/lib/listings";
 
 type NearbyKind = "IT Park" | "Mall" | "Metro" | "Hospital" | "Leisure" | "Hub";
 
@@ -178,14 +179,23 @@ const firstPart = (location: string) => location.split(",")[0].trim();
 
 const rvd = (ms: number) => ({ "--rvd": `${ms}ms` }) as CSSProperties;
 
-export function Properties({ kind, onKindChange }: { kind: Kind; onKindChange: (kind: Kind) => void }) {
+export function Properties({
+  listings,
+  kind,
+  onKindChange,
+}: {
+  listings: Listing[];
+  kind: Kind;
+  onKindChange: (kind: Kind) => void;
+}) {
   const locations = useMemo(
     () =>
       kind === "Societies"
         ? ["All Bengaluru", ...Object.keys(areaGuides)]
-        : ["All Bengaluru", ...Array.from(new Set(listings.map((l) => l.area)))],
-    [kind],
+        : ["All Bengaluru", ...Array.from(new Set(listings.map((l) => l.area).filter(Boolean)))],
+    [kind, listings],
   );
+  const router = useRouter();
   const [selected, setSelected] = useState("All Bengaluru");
   useReveal([selected, kind]);
   const visible = communities.filter(
@@ -251,7 +261,16 @@ export function Properties({ kind, onKindChange }: { kind: Kind; onKindChange: (
           <div className="v2-props-list">
             {kind === "Properties" &&
               visibleListings.map((l, i) => (
-                <article key={l.name} className="v2-prop rv" style={rvd(i * 70)}>
+                <article
+                  key={l.slug}
+                  className="v2-prop rv"
+                  style={{ ...rvd(i * 70), cursor: "pointer" }}
+                  onClick={(e) => {
+                    // Buttons and links inside the card keep their own action.
+                    if ((e.target as HTMLElement).closest("a, button")) return;
+                    router.push(`/properties/${l.slug}`);
+                  }}
+                >
                   <div className="v2-prop-img">
                     <SiteImage src={l.img} alt={l.name} sizes="(max-width: 700px) 100vw, 400px" />
                     <span className="v2-prop-loc">{l.location}</span>

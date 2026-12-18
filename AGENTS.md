@@ -29,7 +29,7 @@ A pixel-faithful port of a Vite SPA. One route (`/`); the "pages" (owners / tena
 
 ## Where things are
 
-- Listings and societies: `src/components/properties.tsx` (`listings`, `communities`, `areaGuides`).
+- Listings: fetched from the admin API (`LISTINGS_API_URL`) in `src/lib/listings.ts`; edit them in yofohomes-admin. Societies: `src/components/properties.tsx` (`communities`, `areaGuides`).
 - Shared hooks: `src/lib/hooks.ts` (`useReveal`, `useTween`, `scrollToId`); money formatting: `src/lib/format.ts`.
 - Headers, caching, Cache Components flags: `next.config.ts`.
 - Metadata and JSON-LD: `src/app/layout.tsx`.

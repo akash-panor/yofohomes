@@ -88,6 +88,7 @@ Components that need hooks or handlers are `"use client"`; static ones (e.g. `pr
 
 | Variable               | Use                                                                              |
 | ---------------------- | -------------------------------------------------------------------------------- |
+| `LISTINGS_API_URL`     | Admin API base URL; listings come from `GET /public/listings` (cached 5 min, tag `listings`). API down = empty list, build still passes. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, sitemap, robots. Default `https://www.yofohomes.com` |
 
 No database, no auth, no server state. "Request callback" and enquiry buttons open WhatsApp (`wa.me`) or `mailto:`; nothing is stored.
