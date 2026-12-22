@@ -48,6 +48,13 @@ export function useTween(target: number, duration = 650): number {
   return value;
 }
 
+/**
+ * Scrolls to the element with this id on the page in view. Next keeps recently
+ * visited routes mounted but hidden (Activity), so an id such as "contact" can
+ * occur more than once; the hidden copies have no layout boxes.
+ */
 export function scrollToId(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  Array.from(document.querySelectorAll<HTMLElement>(`[id="${id}"]`))
+    .find((el) => el.getClientRects().length > 0)
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 }

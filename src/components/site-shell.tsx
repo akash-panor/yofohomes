@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { Header, type Tab } from "@/components/header";
 import { Estimator } from "@/components/estimator";
 import { Hero } from "@/components/hero";
@@ -17,9 +18,8 @@ import { Faq } from "@/components/faq";
 import { About } from "@/components/about";
 import { Enquiry } from "@/components/enquiry";
 import { Footer } from "@/components/footer";
-import { Properties, type Kind as PropertiesKind } from "@/components/properties";
+import { Properties } from "@/components/properties";
 import { CallbackModal } from "@/components/callback-modal";
-import type { Listing } from "@/lib/listings";
 import type { Society } from "@/lib/societies";
 import { useReveal, scrollToId } from "@/lib/hooks";
 
@@ -29,7 +29,7 @@ const TAB_TITLES: Record<Tab, string> = {
   bhumepay: "BHuME Pay × YoFo Homes: Your Money, Put to Work",
 };
 
-type View = Tab | "properties" | "listings" | "about";
+type View = Tab | "properties" | "about";
 
 function currentView(): View {
   const hash = window.location.hash.slice(1);
@@ -37,9 +37,10 @@ function currentView(): View {
     case "tenants":
     case "bhumepay":
     case "properties":
-    case "listings":
     case "about":
       return hash;
+    case "listings": // legacy link; the effect below replaces it with /properties
+      return "properties";
     default:
       return "owners";
   }
@@ -67,15 +68,16 @@ function navigate(view: View, scroll = true) {
   if (view === "about") requestAnimationFrame(() => scrollToId("about"));
 }
 
-export function SiteShell({ listings, societies }: { listings: Listing[]; societies: Society[] }) {
+export function SiteShell({ societies }: { societies: Society[] }) {
+  const router = useRouter();
   const view = useSyncExternalStore(subscribe, currentView, serverView);
-  const properties = view === "properties" || view === "listings";
+  const properties = view === "properties";
   const tab = view === "tenants" || view === "bhumepay" ? view : "owners";
   useReveal([view]);
 
   useLayoutEffect(() => {
     document.title = properties
-      ? "Properties in Bengaluru | YoFo Homes: Your Own Freedom"
+      ? "Societies in Bengaluru | YoFo Homes: Your Own Freedom"
       : `${view === "about" ? "About Us" : TAB_TITLES[tab]} | YoFo Homes: Your Own Freedom`;
   }, [view, properties, tab]);
 
@@ -92,8 +94,17 @@ export function SiteShell({ listings, societies }: { listings: Listing[]; societ
     return () => window.removeEventListener("hashchange", scrollToView);
   }, []);
 
+  useEffect(() => {
+    // Old /#listings links (servers never see hashes) now live at /properties.
+    const legacy = () => {
+      if (window.location.hash === "#listings") router.replace("/properties");
+    };
+    legacy();
+    window.addEventListener("hashchange", legacy);
+    return () => window.removeEventListener("hashchange", legacy);
+  }, [router]);
+
   const onTab = (next: Tab) => navigate(next);
-  const onProperties = () => navigate("properties");
   const onAbout = () => navigate("about");
   const onHome = () => navigate("owners");
   const onFooterHome = () => {
@@ -101,29 +112,14 @@ export function SiteShell({ listings, societies }: { listings: Listing[]; societ
     navigate("owners", false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const onKindChange = (kind: PropertiesKind) =>
-    navigate(kind === "Properties" ? "listings" : "properties", false);
 
   return (
     <div className="v2">
-      <Header
-        tab={tab}
-        onTab={onTab}
-        onAbout={onAbout}
-        onProperties={onProperties}
-        onHome={onHome}
-        propsActive={properties}
-      />
+      <Header tab={tab} onTab={onTab} onAbout={onAbout} onHome={onHome} propsActive={properties} />
       <main>
         {properties ? (
           <>
-            <Properties
-              key={view}
-              listings={listings}
-              societies={societies}
-              kind={view === "listings" ? "Properties" : "Societies"}
-              onKindChange={onKindChange}
-            />
+            <Properties key={view} societies={societies} />
             <Enquiry />
           </>
         ) : (
@@ -173,7 +169,12 @@ export function SiteShell({ listings, societies }: { listings: Listing[]; societ
           </>
         )}
       </main>
-      <Footer onTab={onTab} onAbout={onAbout} onProperties={onProperties} onHome={onFooterHome} />
+      <Footer
+        onTab={onTab}
+        onAbout={onAbout}
+        onHome={onFooterHome}
+        onSocieties={() => navigate("properties")}
+      />
       <CallbackModal />
     </div>
   );

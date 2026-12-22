@@ -5,12 +5,13 @@ import { apiAuthHeaders } from "@/lib/api-auth";
 // caller is a "use cache" function, so a failure is cached briefly and the
 // page still prerenders with empty data instead of erroring.
 
-const base = () => process.env.LISTINGS_API_URL?.replace(/\/+$/, "");
+/** The admin API origin without a trailing slash; undefined when LISTINGS_API_URL is unset. */
+export const apiBase = () => process.env.LISTINGS_API_URL?.replace(/\/+$/, "");
 
 const retrySoon = () => cacheLife({ stale: 60, revalidate: 30, expire: 300 });
 
 export async function load<T>(path: string, empty: T): Promise<T> {
-  const api = base();
+  const api = apiBase();
   if (!api) {
     console.error("LISTINGS_API_URL is not set");
     retrySoon();

@@ -155,7 +155,7 @@ async function SocietyPage({ params }: Props) {
                 <>
                   <p className="yc-big">
                     {homes.count}
-                    <small>{homes.count === 1 ? "home available" : "homes available"}</small>
+                    <small>{homes.count === 1 ? "home listed" : "homes listed"}</small>
                   </p>
                   {homes.rentFromPaise != null && (
                     <p className="yc-big-sub">From {rupees(homes.rentFromPaise)} a month</p>
@@ -170,7 +170,7 @@ async function SocietyPage({ params }: Props) {
                 </>
               ) : (
                 <p className="yc-big-sub" style={{ fontSize: 14.5 }}>
-                  No homes listed right now. Tell us what you need and we will let you know when one opens up.
+                  No homes are listed at the moment. Tell us what you need and we will let you know when one is listed.
                 </p>
               )}
               <div className="yc-actions">
@@ -198,7 +198,7 @@ async function SocietyPage({ params }: Props) {
       <section className="v2-sec band" id="homes" style={{ scrollMarginTop: 80 }}>
         <div className="v2-wrap">
           <div className="v2-head rv">
-            <p className="eyebrow">Available now and soon</p>
+            <p className="eyebrow">Listed homes</p>
             <h2>
               Homes in <em>{s.name}</em>
             </h2>

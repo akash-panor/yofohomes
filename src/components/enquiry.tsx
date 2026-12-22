@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SUPPORT_EMAIL, WHATSAPP_ENQUIRY_URL } from "@/lib/site";
 
 export function Enquiry() {
@@ -8,6 +8,8 @@ export function Enquiry() {
   const [now, setNow] = useState<Date | null>(null);
   const [city, setCity] = useState("Bengaluru");
   const nameInput = useRef<HTMLInputElement>(null);
+  // Unique per instance: hidden (Activity) routes keep their own copy of this section.
+  const uid = useId();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only clock avoids hydration mismatch
@@ -102,21 +104,21 @@ export function Enquiry() {
                   setSubmitted(true);
                 }}
               >
-                <label htmlFor="v2-fname">Full name</label>
-                <input id="v2-fname" ref={nameInput} required autoComplete="name" />
-                <label htmlFor="v2-fphone">Phone number</label>
-                <input id="v2-fphone" required type="tel" autoComplete="tel" />
-                <label htmlFor="v2-femail">Email address</label>
-                <input id="v2-femail" required type="email" autoComplete="email" />
-                <label htmlFor="v2-frole">I am a…</label>
-                <select id="v2-frole" defaultValue="Property owner">
+                <label htmlFor={`v2-fname-${uid}`}>Full name</label>
+                <input id={`v2-fname-${uid}`} ref={nameInput} required autoComplete="name" />
+                <label htmlFor={`v2-fphone-${uid}`}>Phone number</label>
+                <input id={`v2-fphone-${uid}`} required type="tel" autoComplete="tel" />
+                <label htmlFor={`v2-femail-${uid}`}>Email address</label>
+                <input id={`v2-femail-${uid}`} required type="email" autoComplete="email" />
+                <label htmlFor={`v2-frole-${uid}`}>I am a…</label>
+                <select id={`v2-frole-${uid}`} defaultValue="Property owner">
                   <option>Property owner</option>
                   <option>Tenant / buyer</option>
                   <option>Investor / BHuME Pay</option>
                   <option>Something else</option>
                 </select>
-                <label htmlFor="v2-fmsg">Message (optional)</label>
-                <textarea id="v2-fmsg" />
+                <label htmlFor={`v2-fmsg-${uid}`}>Message (optional)</label>
+                <textarea id={`v2-fmsg-${uid}`} />
                 <button className="btn gold" type="submit" style={{ width: "100%" }}>
                   Request Callback
                 </button>

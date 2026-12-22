@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon, amenityIcon } from "@/components/icons";
 import { SiteImage } from "@/components/site-image";
 import { rupees, rupeesShort, months } from "@/lib/format";
-import type { Listing } from "@/lib/listings";
+import type { ListingCardData } from "@/lib/catalog-types";
 import { whatsappAbout } from "@/lib/site";
 import type { Society } from "@/lib/societies";
 
@@ -104,8 +104,29 @@ function Cover({
   );
 }
 
-/** A home for rent: price, the key specs with icons, and where it is. */
-export function ListingCard({ listing: l, style }: { listing: Listing; style?: CSSProperties }) {
+/**
+ * What a card reads: satisfied by the discovery card (`photoCount`) and by the
+ * full legacy Listing (`gallery`).
+ */
+export type CardListing = Omit<ListingCardData, "photoCount"> & {
+  photoCount?: number;
+  gallery?: readonly unknown[];
+};
+
+/**
+ * A home for rent: price, the key specs with icons, and where it is.
+ * `live` says the availability label was computed live (discovery results);
+ * snapshot data (legacy callers) leaves it off so a stale label is never shown.
+ */
+export function ListingCard({
+  listing: l,
+  style,
+  live = false,
+}: {
+  listing: CardListing;
+  style?: CSSProperties;
+  live?: boolean;
+}) {
   const place = placeOf(l);
   const specs = [
     l.home.config && { icon: "bed" as const, text: l.home.config },
@@ -122,7 +143,7 @@ export function ListingCard({ listing: l, style }: { listing: Listing; style?: C
         position={l.galleryPosition}
         place={place}
         badge={l.badge}
-        count={l.gallery.length}
+        count={l.photoCount ?? l.gallery?.length ?? 0}
       />
       <div className="v2-prop-body yc-card-body">
         <div className="yc-card-top">
@@ -136,7 +157,7 @@ export function ListingCard({ listing: l, style }: { listing: Listing; style?: C
               <span>Rent on request</span>
             </p>
           )}
-          {l.availability.label && (
+          {live && l.availability.label && (
             <span className={`yc-avail${l.availability.now ? " now" : ""}`}>{l.availability.label}</span>
           )}
         </div>
@@ -223,7 +244,7 @@ export function SocietyCard({ society: s, style }: { society: Society; style?: C
           <span className="yc-terms">
             {s.homes.count > 0 ? (
               <>
-                <b>{plural(s.homes.count, "home")} for rent</b>
+                <b>{plural(s.homes.count, "home")} listed</b>
                 {s.homes.rentFromPaise != null && <> · from {rupeesShort(s.homes.rentFromPaise)}</>}
               </>
             ) : (

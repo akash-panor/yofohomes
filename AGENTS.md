@@ -10,7 +10,7 @@ Private marketing site (Next.js 16, React 19, TypeScript, plain CSS, pnpm). Huma
 
 ## What this project is
 
-A pixel-faithful port of a Vite SPA. One route (`/`); the "pages" (owners / tenants / BHuME Pay / properties) are views in client state inside `src/components/site-shell.tsx`. Visual fidelity to the live site matters more than idiomatic refactors.
+A pixel-faithful port of a Vite SPA. The home page (`/`) holds the owners / tenants / BHuME Pay / societies views in client state inside `src/components/site-shell.tsx`. Property discovery (`/properties`) and the detail pages are real routes. Visual fidelity to the live site matters more than idiomatic refactors.
 
 ## Rules
 
@@ -23,7 +23,7 @@ A pixel-faithful port of a Vite SPA. One route (`/`); the "pages" (owners / tena
 7. **Constants** (site URL, BHuME link, phone, email) live in `src/lib/site.ts`. Never hard-code them in components.
 8. **Assets are cached immutable for a year** (`/media`, `/fonts`). Changed image = new filename. Run listing photos through `scripts/optimize-image.sh <src> <name>` (outputs `public/media/properties/<name>.jpg` and refreshes `image-sizes.ts`). Card images crop to ~1.85:1 around the centre; check the crop.
 9. **No new dependencies** for things the platform or existing code covers. Ask before adding one.
-10. **No backend, no storage, no analytics, no cookies.** Enquiries only open WhatsApp or `mailto:`. Don't add tracking or third-party calls without being asked. The visitor city comes from `/api/geo` (Vercel header), not a client-side IP lookup.
+10. **No backend, no storage, no analytics, no cookies.** Enquiries only open WhatsApp or `mailto:`. Don't add tracking or third-party calls without being asked. The visitor city comes from `/api/geo` (Vercel header), not a client-side IP lookup. The only other server endpoints are the two read-only discovery handlers in `src/app/api/catalog/` (an approved exception); don't add a generic proxy.
 11. Don't commit raw assets (`*.zip` is gitignored) or secrets. `.env.local` stays local; document new env vars in `.env.example` and the README.
 12. Don't commit, push or deploy unless asked.
 
@@ -31,6 +31,7 @@ A pixel-faithful port of a Vite SPA. One route (`/`); the "pages" (owners / tena
 
 - Listings and societies: fetched from the admin API (`LISTINGS_API_URL`) in `src/lib/listings.ts` and `src/lib/societies.ts` (types mirror yofohomes-admin `packages/shared/src/public.ts`); edit them in yofohomes-admin. The API is private: `src/lib/api-auth.ts` adds the Google ID token.
 - Catalog UI: `src/components/catalog-cards.tsx`, `catalog-detail.tsx`, `icons.tsx`; styles in `src/app/catalog.css` (site tokens only). Routes `/properties/[id]` and `/societies/[slug]`. After changing them, run yofohomes-admin `apps/web/scripts/sync-site-preview.sh` so the editor preview matches.
+- Discovery (`/properties`): `src/app/properties/page.tsx`, `src/components/discovery/`, `src/lib/catalog*.ts`; styles in `src/app/properties/discovery.css` and `results.css`. Committed state lives in the URL; the admin API owns matching, counts and availability.
 - Shared hooks: `src/lib/hooks.ts` (`useReveal`, `useTween`, `scrollToId`); money formatting: `src/lib/format.ts`.
 - Headers, caching, Cache Components flags: `next.config.ts`.
 - Metadata and JSON-LD: `src/app/layout.tsx`.

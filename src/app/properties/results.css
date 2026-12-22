@@ -1,0 +1,47 @@
+/* Discovery results grid and pagination (/properties). Site tokens only. */
+.v2 .dr-results { min-width: 0; }
+.v2 .dr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 18px;
+  transition: opacity 0.18s ease;
+}
+.v2 .dr-results.is-pending .dr-grid { opacity: 0.55; pointer-events: none; }
+.v2 .dr-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  text-align: center;
+  color: var(--mute);
+  font-size: 14px;
+}
+.v2 .dr-more .btn { min-height: 44px; }
+.v2 .dr-more .btn:focus-visible,
+.v2 .dr-more a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.v2 .dr-status { margin: 0; color: var(--mute); }
+.v2 .dr-status.dr-end { color: var(--faint); }
+.v2 .dr-error { margin: 0; color: var(--ink); }
+.v2 .dr-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.v2 .dr-spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px solid var(--line);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: dr-spin 0.9s linear infinite;
+}
+.v2 .dr-sentinel { height: 1px; margin-top: -1px; }
+.v2 .dr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes dr-spin { to { transform: rotate(360deg); } }
+@media (pointer: coarse) {
+  .v2 .dr-more .btn, .v2 .dr-more a { min-height: 48px; display: inline-flex; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2 .dr-grid { transition: none; }
+  .v2 .dr-spin { animation: none; border-top-color: var(--line); border-right-color: var(--gold); }
+}

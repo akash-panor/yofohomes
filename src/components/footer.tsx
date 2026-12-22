@@ -56,8 +56,9 @@ const terms: { h: string; p: string }[] = [
 interface FooterProps {
   onTab: (tab: "owners" | "tenants" | "bhumepay") => void;
   onAbout: () => void;
-  onProperties: () => void;
   onHome?: () => void;
+  /** Home page only: switch to the Societies view in place (hash-only links do not notify it). */
+  onSocieties?: () => void;
 }
 
 // Server snapshot is a fixed year so prerender stays deterministic; client corrects on hydrate.
@@ -65,7 +66,7 @@ const subscribe = () => () => {};
 const clientYear = () => new Date().getFullYear();
 const serverYear = () => 2026;
 
-export function Footer({ onTab, onAbout, onProperties, onHome }: FooterProps) {
+export function Footer({ onTab, onAbout, onHome, onSocieties }: FooterProps) {
   const year = useSyncExternalStore(subscribe, clientYear, serverYear);
   const [showTerms, setShowTerms] = useState(false);
   useEffect(() => {
@@ -108,7 +109,19 @@ export function Footer({ onTab, onAbout, onProperties, onHome }: FooterProps) {
           </div>
           <div>
             <h5>Company</h5>
-            <button onClick={onProperties}>Properties</button>
+            <Link href="/properties">Properties</Link>
+            <Link
+              href="/#properties"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                if (onSocieties) {
+                  e.preventDefault();
+                  onSocieties();
+                }
+              }}
+            >
+              Societies
+            </Link>
             <button onClick={onAbout}>About Us</button>
             <button onClick={() => scrollToId("contact")}>Contact</button>
             <button onClick={() => setShowTerms(true)}>Terms & Conditions</button>

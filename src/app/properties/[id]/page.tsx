@@ -121,12 +121,6 @@ async function ListingPage({ params }: Props) {
             </p>
             <div className="yc-chips">
               {l.badge && <span className="yc-chip gold">{l.badge}</span>}
-              {l.availability.label && (
-                <span className="yc-chip">
-                  <Icon name="calendar" size={14} />
-                  {l.availability.label}
-                </span>
-              )}
               {l.leaseTypeLabel && (
                 <span className="yc-chip">
                   <Icon name="file" size={14} />
@@ -323,12 +317,10 @@ async function ListingPage({ params }: Props) {
                   )}
                 </dl>
               )}
-              {l.availability.label && (
-                <p className="yc-avail-box">
-                  <Icon name="calendar" size={18} />
-                  {l.availability.label}
-                </p>
-              )}
+              <p className="yc-avail-box">
+                <Icon name="calendar" size={18} />
+                Ask us to confirm availability
+              </p>
               <div className="yc-actions">
                 <a className="btn gold" href={wa} target="_blank" rel="noopener noreferrer">
                   <Icon name="chat" size={17} />

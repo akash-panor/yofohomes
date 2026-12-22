@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { WHATSAPP_ENQUIRY_URL } from "@/lib/site";
 import { scrollToId } from "@/lib/hooks";
 import { Logo } from "@/components/logo";
+import { discoveryReturnFor, keepDiscoveryReturn } from "@/lib/discovery-return";
 
 function openDialog(dialog: HTMLDialogElement | null) {
   if (dialog && !dialog.open) dialog.showModal();
@@ -17,6 +19,11 @@ export function CallbackModal({
   backHref?: string;
   backLabel?: string;
 } = {}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  // Unique per instance: hidden (Activity) routes keep their own copy of this modal.
+  const uid = useId();
+  useEffect(() => keepDiscoveryReturn(pathname), [pathname]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [done, setDone] = useState(false);
@@ -71,14 +78,14 @@ export function CallbackModal({
               >
                 <p className="eyebrow">Request a Callback</p>
                 <h4>Tell us how to reach you.</h4>
-                <label htmlFor="v2-cb-name">Your name</label>
-                <input id="v2-cb-name" required autoComplete="name" />
-                <label htmlFor="v2-cb-phone">Phone number</label>
-                <input id="v2-cb-phone" required type="tel" autoComplete="tel" />
-                <label htmlFor="v2-cb-email">Email address</label>
-                <input id="v2-cb-email" required type="email" autoComplete="email" />
-                <label htmlFor="v2-cb-req">Your requirement</label>
-                <select id="v2-cb-req" defaultValue="List my property">
+                <label htmlFor={`v2-cb-name-${uid}`}>Your name</label>
+                <input id={`v2-cb-name-${uid}`} required autoComplete="name" />
+                <label htmlFor={`v2-cb-phone-${uid}`}>Phone number</label>
+                <input id={`v2-cb-phone-${uid}`} required type="tel" autoComplete="tel" />
+                <label htmlFor={`v2-cb-email-${uid}`}>Email address</label>
+                <input id={`v2-cb-email-${uid}`} required type="email" autoComplete="email" />
+                <label htmlFor={`v2-cb-req-${uid}`}>Your requirement</label>
+                <select id={`v2-cb-req-${uid}`} defaultValue="List my property">
                   <option>List my property</option>
                   <option>Rent a property</option>
                   <option>Invest through BHuME Pay</option>
@@ -136,6 +143,14 @@ export function CallbackModal({
             href={backHref}
             aria-label={backLabel}
             title={backLabel}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              // Opened from a discovery result: step back so the preserved filters, pages and scroll return.
+              if (discoveryReturnFor(pathname)) {
+                e.preventDefault();
+                router.back();
+              }
+            }}
           >
             <svg
               width="20"

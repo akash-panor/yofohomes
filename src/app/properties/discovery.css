@@ -1,0 +1,163 @@
+/* Discovery layout, filters, search and mobile sheet (/properties). Site tokens only. */
+.v2 .dc-intro { padding: clamp(110px, 12vw, 150px) 0 0; }
+.v2 .dc-intro .v2-head { margin-bottom: 0; }
+.v2 .dc-intro h1 { font-family: Aptos Narrow, Segoe UI, sans-serif; font-weight: 500; font-size: clamp(30px, 4vw, 46px); line-height: 1.12; letter-spacing: -0.01em; margin: 12px 0 8px; }
+.v2 .dc-intro h1 em { font-style: normal; color: var(--gold); }
+.v2 .dc-intro .sec-sub a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1.5px solid var(--gold); }
+.v2 .dc-intro .sec-sub a:hover { color: var(--gold); }
+/* The header's inner width, so the sidebar leaves room for three card columns on wide screens. */
+.v2 .dc-intro .v2-wrap, .v2 .dc-sec .v2-wrap { max-width: 1320px; }
+.v2 .dc-sec { padding: 28px 0 clamp(56px, 7vw, 96px); }
+.v2 .dc-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.v2 .dc-main { min-width: 0; }
+.v2 .dc-side { display: none; }
+@media (min-width: 1020px) {
+  .v2 .dc-layout { grid-template-columns: 260px minmax(0, 1fr); gap: 40px; }
+  .v2 .dc-side {
+    display: block;
+    position: sticky;
+    top: 96px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    /* Room for focus rings on both sides of the scroll box. */
+    padding: 0 6px 0 4px;
+    margin-left: -4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .v2 .dc-filter-btn { display: none; }
+}
+
+/* Form controls read better in the regular face than the site's light body weight. */
+.v2 .dc-side, .dc-sheet-panel, .v2 .dc-help, .v2 .dc-search input { font-weight: 400; }
+
+/* Focus */
+.v2 .dc-sec :is(input, button, summary, a):focus-visible,
+.v2 .dc-sheet :is(input, button, summary, a):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.v2 .dc-chips:focus { outline: none; }
+
+/* Sidebar and sheet groups */
+.v2 .dc-side-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.v2 .dc-side-head h2,
+.v2 .dc-sheet-head h2 { margin: 0; font-family: Aptos Narrow, Segoe UI, sans-serif; font-weight: 500; font-size: 22px; }
+.v2 .dc-link {
+  background: none; border: 0; padding: 4px 2px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.2;
+  text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+.v2 .dc-link:hover { color: var(--gold); }
+.v2 .dc-city { display: flex; align-items: center; gap: 9px; padding: 11px 13px; margin-bottom: 4px; border: 1px dashed var(--line); border-radius: 10px; color: var(--mute); font-size: 13.5px; }
+.v2 .dc-city svg { color: var(--gold); flex: none; }
+.v2 .dc-city b { color: var(--ink); font-weight: 600; }
+.v2 .dc-group { border: 0; border-top: 1px solid var(--line-soft); margin: 0; padding: 18px 0 14px; min-width: 0; }
+.v2 .dc-group legend,
+.v2 .dc-legend { padding: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
+.v2 .dc-group legend { margin-bottom: 10px; float: left; width: 100%; }
+.v2 .dc-group legend + * { clear: both; }
+/* The Floor group's legend is visually hidden: keep it 1px wide, not full width. */
+.v2 .dc-group legend.yc-sr { float: none; width: 1px; margin: 0; }
+.v2 .dc-opt { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--ink); cursor: pointer; clear: both; }
+.v2 .dc-opt input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); flex: none; }
+.v2 .dc-opt span { flex: 1; min-width: 0; }
+.v2 .dc-opt em { font-style: normal; font-size: 12.5px; color: var(--faint); }
+.v2 .dc-opt.is-dim { opacity: 0.45; cursor: not-allowed; }
+.v2 .dc-floor { padding: 0; }
+.v2 .dc-floor summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 0 14px; cursor: pointer; list-style: none; }
+.v2 .dc-floor summary::-webkit-details-marker { display: none; }
+.v2 .dc-floor summary::after { content: "+" / ""; font-size: 18px; color: var(--mute); margin-left: auto; line-height: 1; }
+.v2 .dc-floor details[open] summary::after { content: "−" / ""; }
+.v2 .dc-floor details[open] { padding-bottom: 12px; }
+.v2 .dc-sel { font-size: 12px; font-weight: 600; color: var(--mute); }
+
+.v2 .dc-price-field label { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); font-weight: 600; margin: 0 0 6px; }
+.v2 .dc-price-field { margin-bottom: 12px; }
+.v2 .dc-price-field input,
+.v2 .dc-search input {
+  width: 100%; height: 44px; border: 1px solid var(--line); background: var(--paper); border-radius: 10px;
+  padding: 0 13px; color: var(--ink); font-family: Aptos, Segoe UI, sans-serif; font-size: 14px; outline: none;
+  transition: border-color 0.25s;
+}
+.v2 .dc-price-field input:focus,
+.v2 .dc-search input:focus { border-color: var(--gold); }
+.v2 .dc-price-field input[aria-invalid="true"] { border-color: #b3261e; }
+.v2 .dc-err { margin: 6px 0 0; font-size: 12.5px; color: #b3261e; }
+.v2 .dc-hint { margin: 2px 0 12px; font-size: 12px; line-height: 1.5; color: var(--mute); }
+.v2 .dc-apply, .v2 .dc-apply-all { height: 44px; width: 100%; font-size: 13px; }
+/* With JavaScript the choices apply themselves; the button is for the no-JS form (see the noscript style). */
+.v2 .dc-apply-all { margin-top: 14px; display: none; }
+
+/* Search row */
+.v2 .dc-searchrow { display: flex; gap: 10px; align-items: stretch; }
+.v2 .dc-search { position: relative; flex: 1; min-width: 0; display: flex; gap: 8px; }
+.v2 .dc-search input { flex: 1; min-width: 0; padding-right: 40px; height: 48px; background: #fff; }
+.v2 .dc-search-go { height: 48px; padding: 0 22px; font-size: 13.5px; }
+.v2 .dc-search-x { position: absolute; right: 112px; top: 50%; transform: translateY(-50%); }
+.v2 .dc-x { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--mute); font-size: 22px; line-height: 1; cursor: pointer; }
+.v2 .dc-x:hover { color: var(--ink); background: var(--paper-2); }
+.v2 .dc-filter-btn { height: 48px; padding: 0 18px; font-size: 13.5px; }
+.v2 .dc-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--gold); color: #fff; font-size: 11.5px; font-weight: 700; }
+.v2 .dc-help { margin: 8px 2px 0; font-size: 12.5px; color: var(--mute); }
+
+/* Chips and count */
+.v2 .dc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; }
+.v2 .dc-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; overflow-wrap: anywhere; text-align: left; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: border-color 0.2s; }
+.v2 .dc-chip:hover { border-color: var(--gold); }
+.v2 .dc-chip span { color: var(--gold); font-size: 16px; line-height: 1; }
+.v2 .dc-count { margin: 18px 0 16px; font-size: 14px; font-weight: 600; color: var(--mute); }
+
+/* States */
+.v2 .dc-state { padding: 28px clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: #fff; margin-top: 8px; }
+.v2 .dc-state h2 { margin: 0 0 10px; font-family: Aptos Narrow, Segoe UI, sans-serif; font-weight: 500; font-size: 24px; }
+.v2 .dc-state p, .v2 .dc-state li { color: var(--mute); font-size: 15px; line-height: 1.6; max-width: 56ch; }
+.v2 .dc-state p { margin: 0; }
+.v2 .dc-state ul { margin: 0; padding-left: 20px; }
+.v2 .dc-state-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.v2 .dc-state .btn { height: 46px; text-decoration: none; font-size: 13.5px; }
+.v2 .dc-state.is-pending { opacity: 0.55; }
+
+/* Mobile sheet (<dialog>) */
+.v2 .dc-sheet, .dc-sheet {
+  width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--ink); font-family: Aptos, Segoe UI, system-ui, sans-serif;
+}
+.dc-sheet[open] { display: flex; align-items: flex-end; }
+.dc-sheet::backdrop { background: #12100c8c; }
+.dc-sheet-panel { display: flex; flex-direction: column; width: 100%; max-height: 92dvh; background: var(--paper); border-radius: 20px 20px 0 0; overflow: hidden; }
+.dc-sheet-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+.dc-sheet-head h2 { flex: 1; }
+.dc-sheet-body { flex: 1; overflow-y: auto; padding: 8px 20px 12px; overscroll-behavior: contain; }
+.dc-sheet-foot { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); background: #fff; }
+.dc-sheet-msg { margin: 0 0 10px; min-height: 18px; font-size: 13px; color: var(--mute); }
+.dc-sheet-actions { display: flex; gap: 10px; }
+.dc-sheet-actions .btn { height: 48px; font-size: 14px; }
+.dc-sheet-actions .btn.ghost { flex: none; }
+.dc-sheet-actions .btn.gold { flex: 1; }
+.dc-sheet .dc-opt { padding: 8px 0; }
+@media (min-width: 640px) {
+  .dc-sheet[open] { align-items: center; justify-content: center; }
+  .dc-sheet-panel { width: min(520px, 92vw); border-radius: 20px; max-height: 88dvh; }
+}
+/* Landscape phones: use the full height so the options keep room to scroll. */
+@media (max-height: 500px) {
+  .dc-sheet[open] { align-items: stretch; }
+  .dc-sheet-panel { max-height: 100dvh; border-radius: 0; }
+  .dc-sheet-msg { min-height: 0; }
+}
+@media (pointer: coarse) {
+  .v2 .dc-opt { min-height: 44px; padding: 4px 0; }
+  .v2 .dc-opt input { width: 20px; height: 20px; }
+  .v2 .dc-chip { min-height: 44px; }
+  .v2 .dc-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .v2 .dc-x { width: 44px; height: 44px; }
+  .v2 .dc-search-x { right: 106px; }
+  .v2 .dc-search input { padding-right: 56px; }
+  .v2 .dc-floor summary { min-height: 44px; }
+}
+/* Phones: the input on its own row, Search and Filters side by side below it. */
+@media (max-width: 520px) {
+  .v2 .dc-searchrow { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .v2 .dc-search { display: contents; }
+  .v2 .dc-search input { grid-column: 1 / -1; }
+  .v2 .dc-search-go, .v2 .dc-filter-btn { width: 100%; }
+  .v2 .dc-search-x { right: 8px; top: 24px; }
+}

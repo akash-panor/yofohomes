@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { scrollToId } from "@/lib/hooks";
 
 export type Tab = "owners" | "tenants" | "bhumepay";
 
@@ -16,12 +18,12 @@ type HeaderProps = {
   tab: Tab;
   onTab: (tab: Tab) => void;
   onAbout: () => void;
-  onProperties: () => void;
   onHome?: () => void;
   propsActive: boolean;
 };
 
-export function Header({ tab, onTab, onAbout, onProperties, onHome, propsActive }: HeaderProps) {
+export function Header({ tab, onTab, onAbout, onHome, propsActive }: HeaderProps) {
+  const current = usePathname() === "/properties" ? "page" : undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -34,7 +36,7 @@ export function Header({ tab, onTab, onAbout, onProperties, onHome, propsActive 
 
   const goContact = () => {
     setMenuOpen(false);
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToId("contact");
   };
 
   return (
@@ -64,9 +66,9 @@ export function Header({ tab, onTab, onAbout, onProperties, onHome, propsActive 
               {t.label}
             </button>
           ))}
-          <button className={`v2-about ${propsActive ? "on" : ""}`} onClick={onProperties}>
+          <Link className={`v2-about ${propsActive ? "on" : ""}`} href="/properties" aria-current={current}>
             Properties
-          </button>
+          </Link>
           <button className="v2-about" onClick={onAbout}>
             About Us
           </button>
@@ -101,15 +103,14 @@ export function Header({ tab, onTab, onAbout, onProperties, onHome, propsActive 
               {t.label}
             </button>
           ))}
-          <button
+          <Link
             className={propsActive ? "on" : ""}
-            onClick={() => {
-              onProperties();
-              setMenuOpen(false);
-            }}
+            href="/properties"
+            aria-current={current}
+            onClick={() => setMenuOpen(false)}
           >
             Properties
-          </button>
+          </Link>
           <button
             onClick={() => {
               onAbout();
